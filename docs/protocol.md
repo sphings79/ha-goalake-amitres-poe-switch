@@ -68,6 +68,17 @@ all settings kept, PoE and links back. Whether the device acknowledges `reboot` 
 client sends the command once and treats a dropped connection as sent.
 
 Not verified on a real device: everything VLAN related.
+
+## VLAN (cmd 109, from the vendor web UI source)
+The write sends the complete object `{"vlan": 0/1, "vlantype": 1|2|3, "vlanid": [..], "vlanport": [..], "porttype": n}`,
+acknowledged with `vlan: "ok"`; cmd 200 reports it under `vlan`.
+* `vlantype` 1 = 802.1Q, 2 = MTU VLAN, 3 = port VLAN. Changing the type deletes the previous configuration.
+* `vlanport[i]` = member bitmask of `vlanid[i]`, `porttype` = bitmask of the trunk ports. Bit n = array index n.
+* 802.1Q: ids 2..4094, at most 16, VLAN 1 is implicit. Access/trunk is set per port, there is no PVID.
+  The web UI refuses a VLAN list without any trunk port, and says the switch is managed through VLAN 1 only.
+* To be found out by traffic tests: whether VLAN 1 stays untagged on a trunk port, whether a trunk carries VLANs it is
+  not a member of, how an access port in several VLANs behaves. The editor allows one VLAN per access port and shows as
+  VLAN 1 the ports that are in no other VLAN (as the web UI does).
 Unclear: loop detection (cmd 115 has two UI pages with different keys), how a port is administratively disabled
 (`AdminState` is read only; port mode 0 = down is the candidate).
 

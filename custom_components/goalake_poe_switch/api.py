@@ -23,6 +23,8 @@ from typing import Any
 
 import aiohttp
 
+from .vlan import VlanConfig, parse as parse_vlan
+
 _LOGGER = logging.getLogger(__name__)
 
 CMD_STATE = 100
@@ -33,6 +35,7 @@ CMD_PORT = 103  # PoE / port mode / port restart, opcode = value << 9 | port_ind
 CMD_REBOOT = 104
 CMD_LIMIT = 106
 CMD_STORM = 107
+CMD_VLAN = 109
 CMD_LLDP = 127
 CMD_AI_AUTO_EXTEND = 129
 CMD_WATCHDOG = 130
@@ -130,6 +133,11 @@ class SwitchData:
     priority: list[int] = field(default_factory=list)
     limit_up: list[int] = field(default_factory=list)
     limit_down: list[int] = field(default_factory=list)
+    vlan: VlanConfig | None = None
+
+    @property
+    def uplinks(self) -> set[int]:
+        return {p.index for p in self.ports if not p.is_poe}
 
 
 def model_from_serial(serial: str) -> str | None:
@@ -220,6 +228,7 @@ def parse_all(calldata: dict[str, Any]) -> SwitchData:
         priority=list(prio or []),
         limit_up=list(limit.get("up") or []),
         limit_down=list(limit.get("down") or []),
+        vlan=parse_vlan(calldata.get("vlan"), total),
     )
 
 
@@ -410,6 +419,10 @@ class GoalakeClient:
 
     async def set_power_warn(self, watts: int) -> None:
         await self._write(CMD_POWER_WARN, {"PoWarn": int(watts)}, "PoWarn")
+
+    async def set_vlan(self, config: VlanConfig) -> None:
+        """Replace the whole VLAN configuration. Callers validate it first (vlan.validate)."""
+        await self._write(CMD_VLAN, config.to_calldata(), "vlan")
 
     async def reboot(self) -> None:
         """Restart the switch. Sent exactly once: the device may drop the connection while it restarts, which

@@ -67,6 +67,9 @@ def handle(st: State, cmd: int, calldata: dict | None) -> dict:
         return reply(cmd, {"sn": []})
     if cmd in (116, 117):
         return reply(cmd, {}, -1, "parameter error")
+    if cmd == 109 and calldata:
+        d["vlan"] = {k: calldata[k] for k in ("vlan", "vlantype", "porttype", "vlanid", "vlanport")}
+        return reply(109, {"vlan": "ok"})
     if cmd == 103 and calldata:
         opcode = int(calldata.get("opcode", 0))
         kind, index, value = opcode & 0xF, (opcode >> 4) & 0x1F, opcode >> 9

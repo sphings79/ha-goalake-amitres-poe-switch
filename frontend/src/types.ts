@@ -18,6 +18,14 @@ export interface PortInfo {
   limit_down_mbps: number | null;
 }
 
+export interface VlanInfo {
+  enabled: boolean;
+  mode: string; // "8021q", "mtu", "port" or "unknown"
+  vlans: { id: number; ports: number[] }[]; // port = array index
+  trunks: number[];
+  names: Record<string, string>; // stored in Home Assistant, keyed by VLAN id
+}
+
 export interface DeviceInfo {
   entry_id: string;
   title: string;
@@ -32,9 +40,10 @@ export interface DeviceInfo {
   ports: PortInfo[];
   /** Only sent to administrators. */
   host?: string;
+  vlan?: VlanInfo | null;
 }
 
-export type ViewName = "overview" | "device" | "settings";
+export type ViewName = "overview" | "device" | "vlan" | "settings";
 export type ModeSetting = "auto" | "dark" | "light";
 
 export interface PanelSettings {

@@ -45,6 +45,11 @@ const gps204 = {
     port(4, "LAN2", { is_poe: false }), port(5, "LAN1", { is_poe: false, connected: true, speed_mbps: 1000, tx_kbps: 90, rx_kbps: 1500 }),
   ].map((p, i) => ({ ...p, is_poe: i < 4 })),
 };
+gps208.vlan = {
+  enabled: true, mode: "8021q", trunks: [9, 0],
+  vlans: [{ id: 10, ports: [9, 7, 6, 0] }, { id: 20, ports: [9, 5, 4, 0] }, { id: 30, ports: [3] }],
+  names: { 1: "Management", 10: "Cameras", 20: "IoT", 30: "Guests" },
+};
 const devices = q.get("devices") === "1" ? [gps208] : [gps208, gps204];
 
 const hass = {
@@ -87,7 +92,8 @@ if ((q.get("kind") ?? "panel") === "card") {
   const view = q.get("view") ?? "overview";
   const tabs = panel.shadowRoot.querySelectorAll("nav button");
   if (view === "device") tabs[1].click();
-  if (view === "settings") tabs[2].click();
+  if (view === "vlan") tabs[2].click();
+  if (view === "settings") tabs[3].click();
   await wait(400);
   if (view === "device") {
     const p = q.get("port");

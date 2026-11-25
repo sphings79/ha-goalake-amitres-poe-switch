@@ -9,7 +9,7 @@ import pytest
 CLIENT = "custom_components.goalake_poe_switch.api.GoalakeClient"
 WRITES = (
     "set_poe", "set_port_mode", "restart_port", "set_flow", "set_priority", "set_limits",
-    "set_lldp", "set_storm", "set_watchdog", "set_ai_auto_extend", "set_power_warn", "reboot",
+    "set_lldp", "set_storm", "set_watchdog", "set_ai_auto_extend", "set_power_warn", "set_vlan", "reboot",
 )
 
 

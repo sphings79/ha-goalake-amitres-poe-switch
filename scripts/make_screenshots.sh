@@ -15,6 +15,7 @@ shot() { # name width height query
 shot panel-overview 1100 520 "view=overview&scheme=reactor&mode=light&ha=light"
 shot panel-device 1100 900 "view=device&port=1&scheme=reactor&mode=light&ha=light&devices=1"
 shot panel-device-light 1100 900 "view=device&port=2&scheme=cockpit&mode=light&ha=light&devices=1"
+shot panel-vlan 1100 900 "view=vlan&scheme=reactor&mode=light&ha=light&devices=1"
 shot panel-settings 1100 700 "view=settings&scheme=glacier&mode=light&ha=light&devices=1"
 shot card-light 600 760 "kind=card&ha=light"
 # social preview image of the repository (1280 x 640), needs the screenshots above

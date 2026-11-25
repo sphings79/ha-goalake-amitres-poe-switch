@@ -1,8 +1,9 @@
 """WebSocket API of the dashboard panel.
 
 Reading is open to every logged-in user, writing needs an administrator (checked here on the server,
-the panel only hides the controls). Writes are limited to PoE ports: an uplink may carry the
-management connection. Serial number and MAC are never sent; the host only to administrators.
+the panel only hides the controls). Port writes are limited to PoE ports: an uplink may carry the
+management connection. The VLAN configuration also covers the uplinks, but never as access ports of
+another VLAN (see vlan.py). Serial number and MAC are never sent; host and VLANs only to administrators.
 """
 
 from __future__ import annotations
@@ -16,6 +17,7 @@ from homeassistant.config_entries import ConfigEntryState
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.storage import Store
 
+from . import vlan, vlan_names
 from .api import LIMIT_FACTOR, MODE_DEFAULT, MODE_EXTEND, PORT_MODES, GoalakeError, SwitchData, model_from_serial
 from .const import DOMAIN
 
@@ -24,6 +26,8 @@ _LOGGER = logging.getLogger(__name__)
 WS_DEVICES = f"{DOMAIN}/devices"
 WS_SUBSCRIBE = f"{DOMAIN}/subscribe"
 WS_WRITE = f"{DOMAIN}/write"
+WS_VLAN_WRITE = f"{DOMAIN}/vlan/write"
+WS_VLAN_NAMES = f"{DOMAIN}/vlan/names"
 WS_SETTINGS_GET = f"{DOMAIN}/settings/get"
 WS_SETTINGS_SET = f"{DOMAIN}/settings/set"
 
@@ -37,7 +41,9 @@ DEVICE_ACTIONS = {"lldp", "storm", "watchdog", "ai_auto_extend", "power_warn", "
 ACTIONS = sorted(PORT_ACTIONS | DEVICE_ACTIONS)
 
 
-def device_payload(entry, data: SwitchData, admin: bool, available: bool) -> dict[str, Any]:
+def device_payload(
+    entry, data: SwitchData, admin: bool, available: bool, names: dict[str, str] | None = None
+) -> dict[str, Any]:
     """What the panel gets to see of one switch."""
     payload: dict[str, Any] = {
         "entry_id": entry.entry_id,
@@ -73,6 +79,7 @@ def device_payload(entry, data: SwitchData, admin: bool, available: bool) -> dic
     }
     if admin:
         payload["host"] = entry.data.get("host")
+        payload["vlan"] = None if data.vlan is None else {**data.vlan.to_payload(), "names": names or {}}
     return payload
 
 
@@ -85,7 +92,8 @@ def devices_payload(hass: HomeAssistant, admin: bool) -> list[dict[str, Any]]:
     for entry in _loaded(hass):
         coordinator = entry.runtime_data
         if coordinator.data is not None:
-            out.append(device_payload(entry, coordinator.data, admin, coordinator.last_update_success))
+            names = vlan_names.get(hass, entry.entry_id)
+            out.append(device_payload(entry, coordinator.data, admin, coordinator.last_update_success, names))
     return out
 
 
@@ -95,7 +103,8 @@ def async_register_api(hass: HomeAssistant) -> None:
     data = hass.data.setdefault(DOMAIN, {})
     if data.get(DATA_API_REGISTERED):
         return
-    for command in (ws_devices, ws_subscribe, ws_write, ws_settings_get, ws_settings_set):
+    commands = (ws_devices, ws_subscribe, ws_write, ws_vlan_write, ws_vlan_names, ws_settings_get, ws_settings_set)
+    for command in commands:
         websocket_api.async_register_command(hass, command)
     data[DATA_API_REGISTERED] = True
 
@@ -212,6 +221,107 @@ def _bool(value: Any) -> bool:
     if not isinstance(value, bool):
         raise ValueError("value must be true or false")
     return value
+
+
+# -- VLAN ------------------------------------------------------------------------------------
+
+_PORT_LIST = vol.All([vol.All(int, vol.Range(min=0, max=31))], vol.Length(max=32))
+_VLAN_CONFIG = {
+    vol.Required("enabled"): bool,
+    vol.Required("vlans"): vol.All(
+        [{vol.Required("id"): vol.All(int, vol.Range(min=0, max=65535)), vol.Required("ports"): _PORT_LIST}],
+        vol.Length(max=64),
+    ),
+    vol.Required("trunks"): _PORT_LIST,
+}
+
+
+def _vlan_config(raw: dict[str, Any], mode: int) -> vlan.VlanConfig:
+    vlans = tuple(vlan.Vlan(v["id"], frozenset(v["ports"])) for v in raw["vlans"])
+    return vlan.VlanConfig(raw["enabled"], mode, vlans, frozenset(raw["trunks"]))
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): WS_VLAN_WRITE,
+        vol.Required("entry_id"): str,
+        vol.Required("config"): _VLAN_CONFIG,
+        # the configuration the administrator edited: refuse if the switch has another one by now
+        vol.Required("base"): {**_VLAN_CONFIG, vol.Required("mode"): str, vol.Optional("names"): dict},
+        vol.Required("confirm"): bool,
+    }
+)
+@websocket_api.async_response
+async def ws_vlan_write(hass, connection, msg) -> None:
+    """Replace the VLAN configuration: check against the current one, write once, read back.
+
+    Errors carry a stable code which the panel translates.
+    """
+    entry = next((e for e in _loaded(hass) if e.entry_id == msg["entry_id"]), None)
+    if entry is None:
+        connection.send_error(msg["id"], websocket_api.ERR_NOT_FOUND, "switch not found")
+        return
+    if not msg["confirm"]:
+        connection.send_error(msg["id"], websocket_api.ERR_INVALID_FORMAT, "a VLAN change needs confirm=true")
+        return
+    coordinator = entry.runtime_data
+    wanted = _vlan_config(msg["config"], vlan.MODE_8021Q)
+    modes = {name: number for number, name in vlan.MODE_NAMES.items()}
+    base = _vlan_config(msg["base"], modes.get(msg["base"]["mode"], 0))
+    written = False
+    async with coordinator.vlan_lock:
+        try:
+            data = await coordinator.client.fetch_all()
+            if data.vlan is None:
+                connection.send_error(msg["id"], "unsupported", "the switch reports no VLAN configuration")
+                return
+            if not data.vlan.same_as(base):
+                connection.send_error(msg["id"], "stale", "the configuration on the switch has changed")
+                return
+            if not wanted.enabled and data.vlan.mode != vlan.MODE_8021Q:
+                raise vlan.VlanError("only_8021q")
+            vlan.validate(wanted, len(data.ports), data.uplinks)
+            _LOGGER.info("writing the VLAN configuration of %s (user request)", entry.title)
+            written = True
+            await coordinator.client.set_vlan(wanted)
+            after = await coordinator.client.fetch_all()
+        except vlan.VlanError as err:
+            connection.send_error(msg["id"], err.code, str(err))
+            return
+        except GoalakeError as err:
+            # after the write was sent, a lost connection may mean the new configuration cut the path
+            code = "unconfirmed" if written else "write_failed"
+            connection.send_error(msg["id"], code, str(err))
+            return
+        finally:
+            if written:
+                await coordinator.async_refresh()
+    if after.vlan is None or not after.vlan.same_as(wanted):
+        connection.send_error(msg["id"], "mismatch", "the switch reports a different configuration")
+        return
+    connection.send_result(msg["id"])
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command(
+    {vol.Required("type"): WS_VLAN_NAMES, vol.Required("entry_id"): str, vol.Required("names"): dict}
+)
+@websocket_api.async_response
+async def ws_vlan_names(hass, connection, msg) -> None:
+    """Store the VLAN names of one switch. Nothing is sent to the device."""
+    entry = next((e for e in _loaded(hass) if e.entry_id == msg["entry_id"]), None)
+    if entry is None:
+        connection.send_error(msg["id"], websocket_api.ERR_NOT_FOUND, "switch not found")
+        return
+    try:
+        names = vlan_names.clean(msg["names"])
+    except ValueError as err:
+        connection.send_error(msg["id"], websocket_api.ERR_INVALID_FORMAT, str(err))
+        return
+    await vlan_names.async_set(hass, entry.entry_id, names)
+    entry.runtime_data.async_update_listeners()
+    connection.send_result(msg["id"])
 
 
 # -- per-user panel settings (palette, light/dark, language, last device) ----------------------

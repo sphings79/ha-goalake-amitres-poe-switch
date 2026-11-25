@@ -15,7 +15,7 @@ from pathlib import Path
 import aiohttp
 import pytest
 
-from custom_components.goalake_poe_switch import api
+from custom_components.goalake_poe_switch import api, vlan
 
 SIM_PATH = Path(__file__).parent.parent / "dev-sim" / "mock_switch.py"
 PASSWORD = "S3cret-Pw!x"
@@ -218,3 +218,13 @@ async def test_reboot_is_sent_exactly_once(start_sim, http, drops):
     await c.fetch_all()
     assert st.logins == 2
     await c.close()
+
+
+async def test_vlan_write_and_read_back(start_sim, http):
+    st, port = start_sim()
+    c = client(http, port)
+    assert (await c.fetch_all()).vlan == vlan.VlanConfig(False, vlan.MODE_8021Q)
+    wanted = vlan.VlanConfig(True, vlan.MODE_8021Q, (vlan.Vlan(99, frozenset({6, 9})),), frozenset({9}))
+    await c.set_vlan(wanted)
+    assert st.data["vlan"] == {"vlan": 1, "vlantype": 1, "porttype": 512, "vlanid": [99], "vlanport": [576]}
+    assert (await c.fetch_all()).vlan.same_as(wanted)

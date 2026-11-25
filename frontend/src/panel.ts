@@ -8,6 +8,7 @@ import type { DeviceInfo, Hass, PanelSettings, ViewName, WriteRequest } from "./
 import "./views/device";
 import "./views/overview";
 import "./views/settings";
+import "./views/vlan";
 
 const DOMAIN = "goalake_poe_switch";
 const DEFAULTS: PanelSettings = { scheme: DEFAULT_SCHEME, mode: "auto", language: "auto", device: "" };
@@ -172,6 +173,7 @@ export class GoalakePoeSwitchPanel extends LitElement {
     const nav: [ViewName, string][] = [
       ["overview", "nav.overview"],
       ["device", "nav.device"],
+      ...(admin ? [["vlan", "nav.vlan"] as [ViewName, string]] : []),
       ["settings", "nav.settings"],
     ];
     return html`
@@ -194,6 +196,7 @@ export class GoalakePoeSwitchPanel extends LitElement {
         ${this._error ? html`<div class="error" role="alert">${this._error}</div>` : nothing}
         ${this._view === "overview" ? html`<gp-overview .t=${this._t} .devices=${this._devices}></gp-overview>` : nothing}
         ${this._view === "device" ? html`<gp-device .t=${this._t} .admin=${admin} .devices=${this._devices} .selectedId=${this._selectedId}></gp-device>` : nothing}
+        ${this._view === "vlan" ? html`<gp-vlan .t=${this._t} .admin=${admin} .hass=${this.hass} .devices=${this._devices} .selectedId=${this._selectedId}></gp-vlan>` : nothing}
         ${this._view === "settings" ? html`<gp-settings .t=${this._t} .admin=${admin} .settings=${this._settings} .devices=${this._devices} .selectedId=${this._selectedId}></gp-settings>` : nothing}
       </main>
     `;
