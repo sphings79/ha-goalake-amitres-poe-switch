@@ -4,7 +4,7 @@
     GOALAKE_PASSWORD='...' .venv/bin/python dev-sim/probe_vlan.py <ip> apply --vlan 99:2 --trunk LAN1 --yes
     GOALAKE_PASSWORD='...' .venv/bin/python dev-sim/probe_vlan.py <ip> reset --yes
 
-show   = print the current configuration (read only).
+show   = print the ports with link and the current configuration (read only).
 apply  = replace the configuration. `--vlan ID:ports` (repeatable, ports comma separated, may be empty),
          `--trunk ports` = tagged ports, all others are access (untagged). The configuration STAYS on the switch
          so the traffic can be examined. `--allow-multi-access` permits one access port in several VLANs (test only).
@@ -71,6 +71,8 @@ async def main() -> int:
         client = api.GoalakeClient(http, ip, password)
         try:
             data = await client.fetch_all()
+            linked = [f"{x.label} ({x.speed_mbps}M)" for x in data.ports if x.connected]
+            print(f"ports with link: {', '.join(linked) or '-'}")
             print("current configuration:")
             print(describe(data.vlan, data))
             if action == "show":
@@ -106,8 +108,9 @@ async def main() -> int:
             return 0 if same else 1
         except api.GoalakeError as err:
             print(f"ERROR {type(err).__name__}: {err}")
-            print("If the switch stays unreachable after an apply, the new configuration cut the management path:"
-                  " reset the switch at the device.")
+            if action != "show":
+                print("If the switch stays unreachable after a write, the new configuration cut the management path:"
+                      " reset the switch at the device.")
             return 1
         finally:
             await client.close()
