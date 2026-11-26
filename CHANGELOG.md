@@ -3,7 +3,7 @@
 ## 1.1.0
 
 - 802.1Q VLAN editor in the dashboard panel, for administrators: up to 16 VLANs, port type access (untagged) or trunk (tagged),
-  several VLANs on trunk ports, VLAN names stored in Home Assistant.
+  trunk ports carrying all VLANs, VLAN names stored in Home Assistant.
 - Protection against locking yourself out: LAN1 and LAN2 can never become access ports of another VLAN. Changes are summarised,
   confirmed, written once and read back; a configuration changed in the meantime is not overwritten.
 - Documentation: port isolation on the device must be off.

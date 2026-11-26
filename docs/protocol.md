@@ -67,7 +67,7 @@ Reboot (104) was also tested: the switch was unreachable right away, answered ag
 all settings kept, PoE and links back. Whether the device acknowledges `reboot` before it restarts was not recorded, so the
 client sends the command once and treats a dropped connection as sent.
 
-Not verified on a real device: everything VLAN related.
+VLAN writes: see the VLAN section below.
 
 ## VLAN (cmd 109, from the vendor web UI source)
 The write sends the complete object `{"vlan": 0/1, "vlantype": 1|2|3, "vlanid": [..], "vlanport": [..], "porttype": n}`,
@@ -76,9 +76,20 @@ acknowledged with `vlan: "ok"`; cmd 200 reports it under `vlan`.
 * `vlanport[i]` = member bitmask of `vlanid[i]`, `porttype` = bitmask of the trunk ports. Bit n = array index n.
 * 802.1Q: ids 2..4094, at most 16, VLAN 1 is implicit. Access/trunk is set per port, there is no PVID.
   The web UI refuses a VLAN list without any trunk port, and says the switch is managed through VLAN 1 only.
-* To be found out by traffic tests: whether VLAN 1 stays untagged on a trunk port, whether a trunk carries VLANs it is
-  not a member of, how an access port in several VLANs behaves. The editor allows one VLAN per access port and shows as
-  VLAN 1 the ports that are in no other VLAN (as the web UI does).
+* The editor allows one VLAN per access port and shows as VLAN 1 the ports that are in no other VLAN (as the web UI does).
+
+### Verified on a real GPS208 (test device without VLAN tagging)
+* An access port in VLAN 20 got an address of that VLAN, over an uplink trunk.
+* VLAN 1 stays untagged on a trunk port: the switch stayed manageable over the LAN1 trunk, and the device on a numbered
+  trunk port got its address of the untagged network again.
+* The switch **drops trunk ports from `vlanport`** when it stores them (written `[576]`, trunks LAN1 and 2: reported `[0]`).
+  A trunk carries a VLAN without being listed. The integration therefore lists access ports only and adds the trunks to
+  every mask it sends.
+* An access port in two VLANs is refused: `errcode 1001` "parameter error".
+* cmd 103 port mode 0 switches a port off (link drops), the previous mode brings it back.
+* Not verified: tagged frames on a numbered trunk port, whether a trunk carries VLANs the switch does not know,
+  whether the VLAN configuration survives a power cycle, a mask of 0 in a write.
+
 Unclear: loop detection (cmd 115 has two UI pages with different keys), how a port is administratively disabled
 (`AdminState` is read only; port mode 0 = down is the candidate).
 

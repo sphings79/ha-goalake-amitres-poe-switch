@@ -21,11 +21,22 @@ def check(c: vlan.VlanConfig, **kw) -> None:
 def test_bit_n_is_array_index_n() -> None:
     c = config((99, {PORT2, LAN1}), (10, {PORT1}), trunks={LAN1})
     assert c.to_calldata() == {
-        "vlan": 1, "vlantype": 1, "vlanid": [10, 99], "vlanport": [128, 576], "porttype": 512,
+        "vlan": 1, "vlantype": 1, "vlanid": [10, 99], "vlanport": [640, 576], "porttype": 512,
     }
     parsed = vlan.parse(c.to_calldata(), 10)
     assert parsed is not None and parsed.same_as(c)
-    assert parsed.to_payload()["vlans"][1] == {"id": 99, "ports": [PORT2, LAN1]}
+    assert parsed.to_payload()["vlans"][1] == {"id": 99, "ports": [PORT2]}
+
+
+def test_trunk_membership_is_not_kept() -> None:
+    # what the real switch reports after a write with trunk ports in the masks
+    stored = vlan.parse({"vlan": 1, "vlantype": 1, "porttype": 576, "vlanid": [20, 99], "vlanport": [0, 0]}, 10)
+    wanted = config((20, {PORT2, LAN1}), (99, set()), trunks={PORT2, LAN1})
+    assert stored is not None and stored.same_as(wanted)
+    assert wanted.to_calldata()["vlanport"] == [576, 576]
+    # other modes keep their masks as reported
+    mtu = config((1, {LAN1}), trunks={LAN1}, mode=vlan.MODE_MTU)
+    assert mtu.vlans[0].ports == {LAN1}
 
 
 def test_parse_factory_state_and_garbage() -> None:

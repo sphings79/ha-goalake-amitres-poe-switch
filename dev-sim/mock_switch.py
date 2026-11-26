@@ -13,7 +13,9 @@ from __future__ import annotations
 
 import argparse
 import copy
+import functools
 import json
+import operator
 import secrets
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -69,7 +71,14 @@ def handle(st: State, cmd: int, calldata: dict | None) -> dict:
     if cmd in (116, 117):
         return reply(cmd, {}, -1, "parameter error")
     if cmd == 109 and calldata:
-        d["vlan"] = {k: calldata[k] for k in ("vlan", "vlantype", "porttype", "vlanid", "vlanport")}
+        stored = {k: calldata[k] for k in ("vlan", "vlantype", "porttype", "vlanid", "vlanport")}
+        if stored["vlantype"] == 1:
+            # as the real device: no access port in two VLANs, trunk ports are not stored as members
+            access = [mask & ~stored["porttype"] for mask in stored["vlanport"]]
+            if sum(bin(mask).count("1") for mask in access) != bin(functools.reduce(operator.or_, access, 0)).count("1"):
+                return reply(109, {}, 1001, "parameter error")
+            stored["vlanport"] = access
+        d["vlan"] = stored
         return reply(109, {"vlan": "ok"})
     if cmd == 103 and calldata:
         opcode = int(calldata.get("opcode", 0))

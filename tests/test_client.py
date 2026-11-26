@@ -226,5 +226,5 @@ async def test_vlan_write_and_read_back(start_sim, http):
     assert (await c.fetch_all()).vlan == vlan.VlanConfig(False, vlan.MODE_8021Q)
     wanted = vlan.VlanConfig(True, vlan.MODE_8021Q, (vlan.Vlan(99, frozenset({6, 9})),), frozenset({9}))
     await c.set_vlan(wanted)
-    assert st.data["vlan"] == {"vlan": 1, "vlantype": 1, "porttype": 512, "vlanid": [99], "vlanport": [576]}
+    assert st.data["vlan"] == {"vlan": 1, "vlantype": 1, "porttype": 512, "vlanid": [99], "vlanport": [64]}  # as stored: trunk ports are dropped
     assert (await c.fetch_all()).vlan.same_as(wanted)

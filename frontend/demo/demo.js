@@ -47,7 +47,7 @@ const gps204 = {
 };
 gps208.vlan = {
   enabled: true, mode: "8021q", trunks: [9, 0],
-  vlans: [{ id: 10, ports: [9, 7, 6, 0] }, { id: 20, ports: [9, 5, 4, 0] }, { id: 30, ports: [3] }],
+  vlans: [{ id: 10, ports: [7, 6] }, { id: 20, ports: [5, 4] }, { id: 30, ports: [3] }],
   names: { 1: "Management", 10: "Cameras", 20: "IoT", 30: "Guests" },
 };
 const devices = q.get("devices") === "1" ? [gps208] : [gps208, gps204];

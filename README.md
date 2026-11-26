@@ -79,8 +79,8 @@ The **VLAN** view of the panel is visible to administrators only.
 
 - **VLAN 1** is the default VLAN: from the factory every port is in it. The switch is manageable **through VLAN 1 only**.
 - Up to 16 further VLANs with the ids 2 to 4094.
-- The **port type applies to the whole port**: *Access* = untagged, exactly one VLAN. *Trunk* = tagged, any number of VLANs. The switch cannot
-  have a port untagged in one VLAN and tagged in another, and it has no PVID setting.
+- The **port type applies to the whole port**: *Access* = untagged, exactly one VLAN. *Trunk* = carries **all** VLANs of the switch, VLAN 1
+  untagged, the others tagged. A trunk cannot be limited to certain VLANs, and the switch has no PVID setting.
 - As soon as a VLAN exists, at least one port has to be a trunk.
 - **LAN1 and LAN2** can never be put into another VLAN as access ports. If you reach the switch through a numbered port, do not put that port
   into another VLAN: the editor does not protect you from this.

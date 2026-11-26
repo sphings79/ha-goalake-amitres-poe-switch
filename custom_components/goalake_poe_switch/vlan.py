@@ -5,6 +5,11 @@ The device always receives the complete object {vlan, vlantype, vlanid[], vlanpo
 all other ports are access (untagged). Bit n stands for array index n. The port type is a property of
 the port, the device has no per-VLAN tagged/untagged setting. VLAN 1 is built in and never listed.
 
+Seen on a real GPS208: a trunk port carries a VLAN whether or not it is in the member mask, and the switch drops
+trunk ports from the masks it stores. A VlanConfig therefore lists access ports only; `to_calldata` adds the trunk
+ports to every mask (as written and acknowledged on the device, a mask is then never empty). An access port in two
+VLANs is refused by the switch.
+
 This module has no Home Assistant imports, the probe scripts use it too.
 """
 
@@ -45,6 +50,11 @@ class VlanConfig:
     vlans: tuple[Vlan, ...] = ()
     trunks: frozenset[int] = frozenset()
 
+    def __post_init__(self) -> None:
+        # 802.1Q: membership of a trunk port carries no information, the switch does not store it
+        if self.mode == MODE_8021Q and self.trunks:
+            object.__setattr__(self, "vlans", tuple(Vlan(v.vlan_id, v.ports - self.trunks) for v in self.vlans))
+
     def same_as(self, other: VlanConfig) -> bool:
         """Equal in effect: the order of the VLAN list does not matter."""
         key = lambda c: (c.enabled, c.mode, sorted((v.vlan_id, sorted(v.ports)) for v in c.vlans), sorted(c.trunks))
@@ -56,12 +66,12 @@ class VlanConfig:
             "vlan": int(self.enabled),
             "vlantype": self.mode,
             "vlanid": [v.vlan_id for v in ordered],
-            "vlanport": [_mask(v.ports) for v in ordered],
+            "vlanport": [_mask(v.ports | self.trunks) for v in ordered],
             "porttype": _mask(self.trunks),
         }
 
     def to_payload(self) -> dict[str, Any]:
-        """Shape of the WebSocket API."""
+        """Shape of the WebSocket API: the ports of a VLAN are its access ports."""
         return {
             "enabled": self.enabled,
             "mode": MODE_NAMES.get(self.mode, "unknown"),

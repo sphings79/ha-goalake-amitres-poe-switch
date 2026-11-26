@@ -9,7 +9,7 @@
 #   read -s "GOALAKE_PASSWORD?Switch password: "; export GOALAKE_PASSWORD      (zsh)
 #
 # Settings (environment variables): SWITCH_IP, TEST_PORT (switch port of the test device), UPLINK,
-# VLAN_A (test VLAN), VLAN_B (second test VLAN, empty = skip the steps with two VLANs).
+# VLAN_A (test VLAN), VLAN_B (second test VLAN, empty = skip the step with two VLANs).
 # The defaults fit the network the test was prepared for: VLAN 10 untagged (switch management), 20 and 99
 # among the tagged VLANs on the uplink. NET_A / NET_B only describe the expected addresses.
 # Every step is applied after you confirm it, then the test port is switched off and on, so the device asks
@@ -111,10 +111,12 @@ step() { # title, expectation to check, arguments of apply
         q) exit 0 ;;
     esac
     CHANGED=1
-    if ! probe apply "$@" --yes; then
-        say "The step failed, the test stops here."
-        exit 1
-    fi
+    probe apply "$@" --yes
+    case $? in
+        0) ;;
+        3) say "The switch stored something else than written (see above). Noted, the step goes on." ;;
+        *) say "The step failed, the test stops here."; exit 1 ;;
+    esac
     if ! probe bounce "$TEST_PORT" --yes; then
         say "Switching the port did not work as expected: pull the cable and plug it in again."
     fi
@@ -138,19 +140,13 @@ say "Other test devices: read the address in UniFi. With a computer (adapter nam
 say "  ipconfig getifaddr enX"
 say "  sudo tcpdump -i enX -e -n -c 60"
 
-step "1. Port $P access in VLAN $A, $U trunk and member" "expected: address from $a" \
-    --vlan "$A:$P,$U" --trunk "$U"
-step "2. Port $P access in VLAN $A, $U trunk but NOT member" "does it still get VLAN $A" \
+step "1. Port $P access in VLAN $A, $U trunk" "expected: address from $a" \
     --vlan "$A:$P" --trunk "$U"
-step "3. Port $P trunk and member of VLAN $A" "tag $A, and which network arrives untagged" \
-    --vlan "$A:$P,$U" --trunk "$U,$P"
-step "4. Port $P trunk but NOT member of VLAN $A" "does tag $A still arrive" \
-    --vlan "$A:$U" --trunk "$U,$P"
+step "2. Port $P trunk, VLAN $A exists" "expected: untagged $NET_HOME, tag $A" \
+    --vlan "$A:" --trunk "$U,$P"
 if [ -n "$B" ]; then
-    step "5. Port $P trunk, member of VLAN $A and $B" "both tags expected" \
-        --vlan "$A:$P,$U" --vlan "$B:$P,$U" --trunk "$U,$P"
-    step "6. Port $P access in VLAN $A and $B (not offered by the editor)" "which network it gets, any tags" \
-        --vlan "$A:$P,$U" --vlan "$B:$P,$U" --trunk "$U" --allow-multi-access
+    step "3. Port $P trunk, VLAN $A and $B exist" "expected: both tags" \
+        --vlan "$A:" --vlan "$B:" --trunk "$U,$P"
 fi
 say ""
 say "All steps done."

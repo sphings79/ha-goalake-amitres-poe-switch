@@ -346,15 +346,17 @@ export class GpVlan extends ViewBase {
                 (v) => html`<tr>
                   <td class="first"><span class="id">${v.id}</span>${this._name(d, draft, v.id)}</td>
                   ${ports.map((p) => {
-                    // an uplink can only be a tagged member: the switch is managed through VLAN 1
+                    // a trunk carries every VLAN, there is nothing to choose
+                    const carries = trunk(p);
+                    // an uplink must not be an access port of another VLAN: the switch is managed through VLAN 1
                     // (a membership made elsewhere stays removable)
-                    const locked = !p.is_poe && !trunk(p) && !v.ports.includes(p.index);
+                    const locked = !p.is_poe && !v.ports.includes(p.index);
                     return html`<td class=${p.is_poe ? "" : "uplink"}>
                       <input
                         type="checkbox"
-                        .checked=${v.ports.includes(p.index)}
-                        ?disabled=${this._busy || locked}
-                        title=${locked ? this.t("vlan.uplink_locked") : ""}
+                        .checked=${carries || v.ports.includes(p.index)}
+                        ?disabled=${this._busy || locked || carries}
+                        title=${carries ? this.t("vlan.trunk_carries") : locked ? this.t("vlan.uplink_locked") : ""}
                         aria-label=${`VLAN ${v.id} ${this._portName(p)}`}
                         @change=${(e: Event) => this._setMember(d, v.id, p, (e.target as HTMLInputElement).checked)}
                       />
@@ -401,26 +403,18 @@ export class GpVlan extends ViewBase {
   private _setTrunk(d: DeviceInfo, port: PortInfo, trunk: boolean): void {
     this._change(d, (x) => {
       x.trunks = x.trunks.filter((i) => i !== port.index);
-      if (trunk) {
-        x.trunks.push(port.index);
-        return;
-      }
-      // access: an uplink leaves all VLANs, a numbered port keeps the first one
-      let keep = port.is_poe ? 1 : 0;
-      for (const v of [...x.vlans].sort((a, b) => a.id - b.id)) {
-        if (!v.ports.includes(port.index)) continue;
-        if (keep > 0) keep--;
-        else v.ports = v.ports.filter((i) => i !== port.index);
-      }
+      if (trunk) x.trunks.push(port.index);
+      // a trunk has no memberships of its own; a port turned back to access starts in VLAN 1
+      for (const v of x.vlans) v.ports = v.ports.filter((i) => i !== port.index);
     });
   }
 
+  /** Access ports only. */
   private _setMember(d: DeviceInfo, id: number, port: PortInfo, member: boolean): void {
     this._change(d, (x) => {
-      const access = !x.trunks.includes(port.index);
       for (const v of x.vlans) {
         // an access port belongs to one VLAN only: choosing another one moves it
-        if (v.id === id || (member && access)) v.ports = v.ports.filter((i) => i !== port.index);
+        if (v.id === id || member) v.ports = v.ports.filter((i) => i !== port.index);
         if (v.id === id && member) v.ports.push(port.index);
       }
     });

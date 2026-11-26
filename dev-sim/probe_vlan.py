@@ -6,8 +6,8 @@
     GOALAKE_PASSWORD='...' .venv/bin/python dev-sim/probe_vlan.py <ip> bounce 2 --yes
 
 show   = print the ports with link and the current configuration (read only).
-apply  = replace the configuration. `--vlan ID:ports` (repeatable, ports comma separated, may be empty),
-         `--trunk ports` = tagged ports, all others are access (untagged). The configuration STAYS on the switch
+apply  = replace the configuration. `--vlan ID:ports` (repeatable, access ports comma separated, may be empty),
+         `--trunk ports` = tagged ports (they carry every VLAN), all others are access (untagged). The configuration STAYS on the switch
          so the traffic can be examined. `--allow-multi-access` permits one access port in several VLANs (test only).
 reset  = factory state: VLAN off, no VLANs, no trunks.
 bounce = switch one numbered port off (port mode "down") and on again, so the device on it asks for a new address.
@@ -31,6 +31,7 @@ from custom_components.goalake_poe_switch import api, vlan  # noqa: E402
 
 FACTORY = vlan.VlanConfig(enabled=False, mode=vlan.MODE_8021Q)
 OFF_SECONDS = 8
+MISMATCH = 3  # exit code: written and acknowledged, but the switch reports something else
 
 
 def describe(config: vlan.VlanConfig | None, data: api.SwitchData) -> str:
@@ -41,8 +42,7 @@ def describe(config: vlan.VlanConfig | None, data: api.SwitchData) -> str:
     listed = lambda ports: ", ".join(names[i] for i in order if i in ports) or "-"
     lines = [f"  enabled: {'yes' if config.enabled else 'no'}   mode: {vlan.MODE_NAMES.get(config.mode, config.mode)}",
              f"  trunk ports: {listed(config.trunks)}"]
-    lines += [f"  VLAN {v.vlan_id:<5} members: {listed(v.ports)}" for v in sorted(config.vlans, key=lambda v: v.vlan_id)]
-    lines.append(f"  raw: {config.to_calldata()}")
+    lines += [f"  VLAN {v.vlan_id:<5} access ports: {listed(v.ports)}" for v in sorted(config.vlans, key=lambda v: v.vlan_id)]
     return "\n".join(lines)
 
 
@@ -129,6 +129,7 @@ async def main() -> int:
                     return 1
             print("new configuration:")
             print(describe(wanted, data))
+            print(f"  sends: {wanted.to_calldata()}")
             if "--yes" not in args:
                 print("dry run, nothing changed; add --yes to write")
                 return 0
@@ -140,10 +141,10 @@ async def main() -> int:
             print(describe(after.vlan, after))
             same = after.vlan is not None and after.vlan.same_as(wanted)
             print("RESULT: OK" if same else "RESULT: MISMATCH")
-            return 0 if same else 1
+            return 0 if same else MISMATCH
         except api.GoalakeError as err:
             print(f"ERROR {type(err).__name__}: {err}")
-            if action in ("apply", "reset"):
+            if action in ("apply", "reset") and isinstance(err, api.CannotConnect):
                 print("If the switch stays unreachable after a write, the new configuration cut the management path:"
                       " reset the switch at the device (deletes ALL settings): with the mode switch on WEB,"
                       " flip it to CLOUD and back to WEB within 1 second.")

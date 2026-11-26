@@ -66,7 +66,7 @@ async def test_write_and_payload(hass: HomeAssistant, hass_ws_client, switch) ->
     assert (await write(ws, entry))["success"]
     assert switch.set_vlan.await_args.args[0].to_calldata()["vlanport"] == [640]
     result = (await call(ws, "devices"))["result"][0]["vlan"]
-    assert result["enabled"] and result["vlans"] == [{"id": 10, "ports": [PORT1, LAN1]}] and result["trunks"] == [LAN1]
+    assert result["enabled"] and result["vlans"] == [{"id": 10, "ports": [PORT1]}] and result["trunks"] == [LAN1]
 
 
 async def test_non_admin_sees_and_changes_nothing(
