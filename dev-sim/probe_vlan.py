@@ -3,12 +3,14 @@
     GOALAKE_PASSWORD='...' .venv/bin/python dev-sim/probe_vlan.py <ip> show
     GOALAKE_PASSWORD='...' .venv/bin/python dev-sim/probe_vlan.py <ip> apply --vlan 99:2 --trunk LAN1 --yes
     GOALAKE_PASSWORD='...' .venv/bin/python dev-sim/probe_vlan.py <ip> reset --yes
+    GOALAKE_PASSWORD='...' .venv/bin/python dev-sim/probe_vlan.py <ip> bounce 2 --yes
 
 show   = print the ports with link and the current configuration (read only).
 apply  = replace the configuration. `--vlan ID:ports` (repeatable, ports comma separated, may be empty),
          `--trunk ports` = tagged ports, all others are access (untagged). The configuration STAYS on the switch
          so the traffic can be examined. `--allow-multi-access` permits one access port in several VLANs (test only).
 reset  = factory state: VLAN off, no VLANs, no trunks.
+bounce = switch one numbered port off (port mode "down") and on again, so the device on it asks for a new address.
 
 LAN1 and LAN2 can never be access ports of a VLAN other than 1. Without --yes nothing is changed.
 The script logs out at the end, so the web interface of the switch can be used between two calls.
@@ -28,6 +30,7 @@ import aiohttp  # noqa: E402
 from custom_components.goalake_poe_switch import api, vlan  # noqa: E402
 
 FACTORY = vlan.VlanConfig(enabled=False, mode=vlan.MODE_8021Q)
+OFF_SECONDS = 8
 
 
 def describe(config: vlan.VlanConfig | None, data: api.SwitchData) -> str:
@@ -53,13 +56,43 @@ def port_set(text: str, data: api.SwitchData) -> frozenset[int]:
     return frozenset(out)
 
 
+async def bounce(client: api.GoalakeClient, data: api.SwitchData, label: str, yes: bool) -> int:
+    port = next((p for p in data.ports if p.label.upper() == label.upper()), None)
+    if port is None or not port.is_poe:
+        print(f"refused: '{label}' is not a numbered port, an uplink is never switched off")
+        return 1
+    if not yes:
+        print("dry run, nothing changed; add --yes to switch the port off and on")
+        return 0
+    restore = port.phy_mode if port.phy_mode in api.PORT_MODES and port.phy_mode != 0 else api.MODE_DEFAULT
+    try:
+        await client.set_port_mode(port.index, 0)
+        await asyncio.sleep(OFF_SECONDS)
+        during = (await client.fetch_all()).ports
+        dropped = not next(p for p in during if p.index == port.index).connected
+    finally:
+        try:
+            await client.set_port_mode(port.index, restore)
+        except api.GoalakeError:
+            print(f"port {port.label} may still be OFF: set it to {api.PORT_MODES[restore]} in the web interface")
+            raise
+    for _ in range(10):
+        await asyncio.sleep(2)
+        now = next(p for p in (await client.fetch_all()).ports if p.index == port.index)
+        if now.connected:
+            break
+    print(f"port {port.label}: link {'dropped' if dropped else 'STAYED UP'} while off,"
+          f" {'back' if now.connected else 'NOT back'} afterwards (mode {api.PORT_MODES[restore]})")
+    return 0 if dropped and now.connected else 1
+
+
 def values(args: list[str], flag: str) -> list[str]:
     return [args[i + 1] for i, a in enumerate(args[:-1]) if a == flag]
 
 
 async def main() -> int:
     args = sys.argv[1:]
-    if len(args) < 2 or args[1] not in ("show", "apply", "reset"):
+    if len(args) < 2 or args[1] not in ("show", "apply", "reset", "bounce") or (args[1] == "bounce" and len(args) < 3):
         print(__doc__)
         return 2
     ip, action = args[0], args[1]
@@ -71,6 +104,8 @@ async def main() -> int:
         client = api.GoalakeClient(http, ip, password)
         try:
             data = await client.fetch_all()
+            if action == "bounce":
+                return await bounce(client, data, args[2], "--yes" in args)
             linked = [f"{x.label} ({x.speed_mbps}M)" for x in data.ports if x.connected]
             print(f"ports with link: {', '.join(linked) or '-'}")
             print("current configuration:")
@@ -108,9 +143,10 @@ async def main() -> int:
             return 0 if same else 1
         except api.GoalakeError as err:
             print(f"ERROR {type(err).__name__}: {err}")
-            if action != "show":
+            if action in ("apply", "reset"):
                 print("If the switch stays unreachable after a write, the new configuration cut the management path:"
-                      " reset the switch at the device.")
+                      " reset the switch at the device (deletes ALL settings): with the mode switch on WEB,"
+                      " flip it to CLOUD and back to WEB within 1 second.")
             return 1
         finally:
             await client.close()

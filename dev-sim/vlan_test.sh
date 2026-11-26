@@ -8,11 +8,13 @@
 #
 #   read -s "GOALAKE_PASSWORD?Switch password: "; export GOALAKE_PASSWORD      (zsh)
 #
-# Settings (environment variables): SWITCH_IP, TEST_PORT (switch port of the test computer), UPLINK,
+# Settings (environment variables): SWITCH_IP, TEST_PORT (switch port of the test device), UPLINK,
 # VLAN_A (test VLAN), VLAN_B (second test VLAN, empty = skip the steps with two VLANs).
 # The defaults fit the network the test was prepared for: VLAN 10 untagged (switch management), 20 and 99
 # among the tagged VLANs on the uplink. NET_A / NET_B only describe the expected addresses.
-# Every step is applied after you confirm it, then you examine the traffic and note what you see.
+# Every step is applied after you confirm it, then the test port is switched off and on, so the device asks
+# for a new address, and you note what you see. The test device can be a computer or any other device that
+# uses DHCP; tagged traffic can only be checked with a computer (tcpdump).
 # The switch is set back to factory VLAN state at the end, also when you abort. Output and notes go to
 # dev-sim/logs/ (ignored by git).
 cd "$(dirname "$0")/.." || exit 1
@@ -49,9 +51,13 @@ finish() {
         say "== Back to factory VLAN state"
         if probe reset --yes; then
             CHANGED=0
+            # let the test device ask for its home address again
+            probe bounce "$TEST_PORT" --yes || say "Pull the cable of the test device and plug it in again."
         else
             say "RESET FAILED. Run the script's reset by hand, or reset the switch at the device:"
             say "  $PYTHON dev-sim/probe_vlan.py $SWITCH_IP reset --yes"
+            say "Reset at the device (deletes ALL settings): with the mode switch on WEB, flip it to CLOUD"
+            say "and back to WEB within 1 second. The switch restarts with factory settings."
         fi
     fi
     say ""
@@ -80,9 +86,9 @@ case "$links " in
     *) say "$UPLINK has no link. Plug the uplink into $UPLINK or set UPLINK. Nothing was changed."; exit 1 ;;
 esac
 say ""
-say "Only the test computer may be on port $TEST_PORT: the steps move that port into other networks."
+say "Only the test device may be on port $TEST_PORT: the steps move that port into other networks."
 say "Every step also applies to the running switch, devices on the other ports can drop out for a moment."
-printf 'Is the test computer, and nothing else, plugged into port %s? [y/N] ' "$TEST_PORT"
+printf 'Is the test device, and nothing else, plugged into port %s? [y/N] ' "$TEST_PORT"
 read -r answer; [ "$answer" = y ] || exit 0
 case "$links " in
     *" $TEST_PORT ("*) ;;
@@ -109,11 +115,14 @@ step() { # title, expectation to check, arguments of apply
         say "The step failed, the test stops here."
         exit 1
     fi
+    if ! probe bounce "$TEST_PORT" --yes; then
+        say "Switching the port did not work as expected: pull the cable and plug it in again."
+    fi
     say ""
-    say "Now on the test computer: pull the cable, plug it in again, then check ($question)."
-    printf 'IP address of the test computer (Enter = none): '
+    say "Wait for the test device to get an address, then check ($question)."
+    printf 'IP address of the test device (Enter = none): '
     read -r address || exit 1
-    printf 'Tags seen in tcpdump (for example "99", "99 98", "none"): '
+    printf 'Tags seen in tcpdump (for example "99", "99 98", "none"; Enter = not checked): '
     read -r tags || exit 1
     printf 'Other remarks (Enter = none): '
     read -r remarks || exit 1
@@ -125,7 +134,7 @@ a="VLAN $A${NET_A:+ = $NET_A}"
 b="VLAN $B${NET_B:+ = $NET_B}"
 say ""
 say "Expected addresses: untagged = $NET_HOME, $a${B:+, $b}"
-say "On the test computer (adapter name from: networksetup -listallhardwareports):"
+say "Other test devices: read the address in UniFi. With a computer (adapter name from: networksetup -listallhardwareports):"
 say "  ipconfig getifaddr enX"
 say "  sudo tcpdump -i enX -e -n -c 60"
 

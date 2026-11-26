@@ -73,6 +73,9 @@ The **VLAN** view of the panel is visible to administrators only.
 > no matter how the VLANs are set.
 >
 > **Warning:** A wrong VLAN setting can make the switch and the devices behind it unreachable. Then only a reset at the device helps.
+>
+> **Reset at the device** (according to the manual): with the mode switch on "Web", flip it to "Cloud" and back to "Web"
+> within 1 second. The switch restarts with factory settings, **all** settings are lost.
 
 - **VLAN 1** is the default VLAN: from the factory every port is in it. The switch is manageable **through VLAN 1 only**.
 - Up to 16 further VLANs with the ids 2 to 4094.

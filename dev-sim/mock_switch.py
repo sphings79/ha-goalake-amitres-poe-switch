@@ -32,6 +32,7 @@ class State:
         self.logins = 0
         self.reboot_drops = False  # real device behaviour is not known: test both
         self.reboots = 0
+        self.links: dict[int, int] = {}  # link codes of switched off ports
 
 
 def build_all(st: State) -> dict:
@@ -79,6 +80,12 @@ def handle(st: State, cmd: int, calldata: dict | None) -> dict:
                 det["pw"][index] = "0"
         elif kind == 0 and index < len(det["phyc"]):
             det["phyc"][index] = value
+            # a port that is switched off loses its link until it is switched on again
+            if not value:
+                st.links.setdefault(index, det["link"][index])
+                det["link"][index] = 0
+            elif index in st.links:
+                det["link"][index] = st.links.pop(index)
         return reply(103, {"config": "ok"})
     if calldata:
         # every write stores {key: value} under the same key it acknowledges with

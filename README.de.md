@@ -73,6 +73,9 @@ Die Ansicht **VLAN** im Panel sehen nur Administratoren.
 > den VLAN-Einstellungen voneinander getrennt.
 >
 > **Warnung:** Eine falsche VLAN-Einstellung kann den Switch und die Geräte dahinter unerreichbar machen. Dann hilft nur ein Zurücksetzen am Gerät.
+>
+> **Zurücksetzen am Gerät** (laut Anleitung): Den Modus-Schalter bei Stellung „Web“ auf „Cloud“ und innerhalb von 1 Sekunde
+> zurück auf „Web“ schalten. Der Switch startet mit Werkseinstellungen neu, **alle** Einstellungen gehen verloren.
 
 - **VLAN 1** ist das Standard-VLAN: Ab Werk liegen alle Ports darin. Der Switch ist **nur über VLAN 1** verwaltbar.
 - Bis zu 16 weitere VLANs mit den IDs 2 bis 4094.
