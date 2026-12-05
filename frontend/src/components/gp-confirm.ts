@@ -1,4 +1,4 @@
-import { LitElement, css, html } from "lit";
+import { LitElement, css, html, nothing } from "lit";
 import { property } from "lit/decorators.js";
 import { customElement } from "../define";
 
@@ -8,6 +8,7 @@ export class GpConfirm extends LitElement {
   @property({ type: Boolean, reflect: true }) open = false;
   @property() heading = "";
   @property() message = "";
+  @property({ attribute: false }) lines: string[] = [];
   @property() okLabel = "OK";
   @property() cancelLabel = "Cancel";
 
@@ -43,6 +44,13 @@ export class GpConfirm extends LitElement {
       margin: 0 0 18px;
       line-height: 1.5;
     }
+    ul {
+      margin: -6px 0 18px;
+      padding-left: 20px;
+      line-height: 1.5;
+      max-height: 40vh;
+      overflow: auto;
+    }
     .actions {
       display: flex;
       justify-content: flex-end;
@@ -68,6 +76,7 @@ export class GpConfirm extends LitElement {
     return html`<div class="dialog" role="alertdialog" aria-modal="true">
       <h3>${this.heading}</h3>
       <p>${this.message}</p>
+      ${this.lines.length ? html`<ul>${this.lines.map((l) => html`<li>${l}</li>`)}</ul>` : nothing}
       <div class="actions">
         <button @click=${() => this.dispatchEvent(new CustomEvent("cancel"))}>${this.cancelLabel}</button>
         <button class="ok" @click=${() => this.dispatchEvent(new CustomEvent("confirm"))}>${this.okLabel}</button>

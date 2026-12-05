@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 import logging
 from datetime import timedelta
 
@@ -31,6 +32,8 @@ class GoalakeCoordinator(DataUpdateCoordinator[SwitchData]):
             update_interval=timedelta(seconds=interval),
         )
         self.client = client
+        # one VLAN change at a time: check, write and read back belong together
+        self.vlan_lock = asyncio.Lock()
 
     async def _async_update_data(self) -> SwitchData:
         try:

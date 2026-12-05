@@ -18,6 +18,7 @@ sensors, per-port PoE control, a dashboard panel and a Lovelace card. No cloud, 
 - Per switch: LLDP, storm control, PoE watchdog, auto extend, power warning threshold, reboot
 - Finds switches by itself (network search in the add dialog, background scan, DHCP); follows a switch that gets a new address
 - Several switches at once
+- **802.1Q VLAN editor** for administrators (access/trunk, up to 16 VLANs)
 - **Dashboard panel** in the sidebar: overview, port front view, per-port settings, seven colour schemes, light/dark, English and German
 - **Lovelace card** with a UI editor
 - Changes need a Home Assistant **administrator**, checked on the server (not just hidden in the browser)
@@ -36,7 +37,7 @@ Requires Home Assistant 2025.9 or newer (developed and tested with 2026.10 and 2
 
 ## Setup
 
-1. Set the **mode switch on the device to "Web"**.
+1. Set the **mode switch on the device to "Web"**. **Port isolation must be off.**
 2. Give the switch a web password in its own web interface first (open its address in a browser).
 3. *Settings → Devices & services → Add integration → Goalake Amitres PoE Switch*.
 4. Pick the switch from the list (or type its address) and enter the web password.
@@ -63,6 +64,32 @@ only administrators can change something. Colour scheme, light/dark and language
 | | |
 |---|---|
 | ![Light](docs/images/panel-device-light.png) | ![Settings](docs/images/panel-settings.png) |
+
+## VLAN (802.1Q)
+
+![VLAN editor](docs/images/panel-vlan.png)
+
+The **VLAN** view of the panel is visible to administrators only.
+
+> **Requirement:** **Port isolation on the device must be off** (mode switch on "Web"). Otherwise the ports are separated from each other
+> no matter how the VLANs are set.
+>
+> **Warning:** A wrong VLAN setting can make the switch and the devices behind it unreachable. Then only a reset at the device helps.
+>
+> **Reset at the device** (according to the manual): with the mode switch on "Web", flip it to "Cloud" and back to "Web"
+> within 1 second. The switch restarts with factory settings, **all** settings are lost.
+
+- **VLAN 1** is the default VLAN: from the factory every port is in it. The switch is manageable **through VLAN 1 only**.
+- Up to 16 further VLANs with the ids 2 to 4094.
+- The **port type applies to the whole port**: *Access* = untagged, exactly one VLAN. *Trunk* = carries **all** VLANs set up on the switch, VLAN 1
+  untagged, the others tagged. A VLAN that is not in the list does not get through, so add it even if no access port uses it. A trunk
+  cannot be limited to certain VLANs, and the switch has no PVID setting.
+- As soon as a VLAN exists, at least one port has to be a trunk.
+- **LAN1 and LAN2** can never be put into another VLAN as access ports. If you reach the switch through a numbered port, do not put that port
+  into another VLAN: the editor does not protect you from this.
+- You collect your changes, check the summary and confirm. It is written once, then the integration reads it back to verify.
+- VLAN names are stored by Home Assistant, not by the switch.
+- If the switch uses MTU VLAN or port-based VLAN, only the mode is shown. Switching to 802.1Q deletes that configuration.
 
 ## Lovelace card
 
@@ -93,7 +120,7 @@ scheme: cockpit
 | Power warning threshold, reboot | switch | reboot off |
 
 Ports are named as printed on the case (1 to 8, LAN1, LAN2). **Writes are limited to the PoE ports**: a wrong value on an uplink could cut the
-connection to the switch.
+connection to the switch. The one exception is the VLAN editor with its own protection (see above).
 
 ## Security notes
 
@@ -103,7 +130,7 @@ connection to the switch.
 
 ## Not included
 
-VLAN editing (planned for 1.1.0), loop detection, switching a single port off completely, firmware update, password change, backups, cloud access.
+Editing MTU VLAN and port-based VLAN, loop detection, switching a single port off completely, firmware update, password change, backups, cloud access.
 
 ## Troubleshooting
 
@@ -112,6 +139,7 @@ VLAN editing (planned for 1.1.0), loop detection, switching a single port off co
 | "The switch did not accept the connection ..." | Another session is active (browser?), or the switch is restarting. Retried automatically. |
 | "The switch rejected the password." | Wrong password, or the password was changed without the log out / log in / log out round described above. Home Assistant offers a re-authentication. |
 | Nothing is reachable at all | Check that the mode switch on the device is set to "Web". |
+| Devices on the ports cannot reach each other | Check that port isolation on the device is off, and the VLAN settings. |
 | Nothing found in the add dialog | The search needs Home Assistant in the same network segment (no NAT, no VLAN without multicast). Type the address instead. |
 
 ## Development

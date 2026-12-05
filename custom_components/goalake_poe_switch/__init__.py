@@ -10,6 +10,7 @@ from homeassistant.exceptions import ConfigEntryNotReady
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers.aiohttp_client import async_create_clientsession
 
+from . import vlan_names
 from .api import GoalakeClient, SwitchData, model_from_serial
 from .const import DOMAIN, MANUFACTURER
 from .coordinator import GoalakeCoordinator
@@ -49,6 +50,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: GoalakeConfigEntry) -> b
             translation_placeholders=getattr(cause, "translation_placeholders", None),
         ) from err
     entry.runtime_data = coordinator
+    await vlan_names.async_load(hass)
 
     _register_device(hass, entry, coordinator.data)
 
@@ -71,6 +73,10 @@ async def async_unload_entry(hass: HomeAssistant, entry: GoalakeConfigEntry) -> 
         async_remove_panel_if_unused(hass)
         async_stop_scanner_if_unused(hass)
     return unloaded
+
+
+async def async_remove_entry(hass: HomeAssistant, entry: ConfigEntry) -> None:
+    await vlan_names.async_set(hass, entry.entry_id, {})
 
 
 def _register_device(hass: HomeAssistant, entry: ConfigEntry, data: SwitchData) -> None:

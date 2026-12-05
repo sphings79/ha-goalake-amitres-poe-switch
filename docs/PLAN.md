@@ -15,7 +15,7 @@ no extra Python dependencies. Public repo, HACS (default store) compliant.
    port front view, port config, settings. All palettes of the Marstek Modbus Suite, de/en.
    Write access admin-only, checked server side.
 5. Lovelace card (status + optional PoE switching, configurable in the card editor).
-6. VLAN editor (admin only, strong warning, management port protected). Last, tested on a spare switch.
+6. VLAN editor, 802.1Q (admin only, strong warning, uplinks protected).
 7. Release: tests, README (de/en), screenshots, HACS checks, repo public.
 
 ## Out of scope

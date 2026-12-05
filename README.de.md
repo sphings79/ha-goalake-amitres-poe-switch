@@ -18,6 +18,7 @@ Sensoren, PoE-Steuerung pro Port, ein Dashboard-Panel und eine Lovelace-Karte. O
 - Pro Switch: LLDP, Storm-Control, PoE-Watchdog, Auto-Extend, Warnschwelle für die Leistung, Neustart
 - Findet Switches selbst (Netzwerksuche im Hinzufügen-Dialog, Hintergrundsuche, DHCP) und folgt einem Switch, der eine neue Adresse bekommt
 - Mehrere Switches gleichzeitig
+- **802.1Q-VLAN-Editor** für Administratoren (Access/Trunk, bis zu 16 VLANs)
 - **Dashboard-Panel** in der Seitenleiste: Übersicht, Port-Frontansicht, Einstellungen pro Port, sieben Farbschemata, Hell/Dunkel, Deutsch und Englisch
 - **Lovelace-Karte** mit Editor in der Oberfläche
 - Änderungen erfordern einen Home-Assistant-**Administrator**, auf dem Server geprüft (nicht nur im Browser versteckt)
@@ -36,7 +37,7 @@ Benötigt Home Assistant 2025.9 oder neuer (entwickelt und getestet mit 2026.10 
 
 ## Einrichtung
 
-1. Stelle den **Modus-Schalter am Gerät auf „Web"**.
+1. Stelle den **Modus-Schalter am Gerät auf „Web"**. Die **Port-Isolation muss ausgeschaltet** sein.
 2. Vergib zuerst in der Weboberfläche des Switches ein Passwort (Adresse im Browser öffnen).
 3. *Einstellungen → Geräte & Dienste → Integration hinzufügen → Goalake Amitres PoE Switch*.
 4. Den Switch aus der Liste wählen (oder seine Adresse eintippen) und das Web-Passwort eingeben.
@@ -63,6 +64,32 @@ Der Seitenleisten-Eintrag **PoE Switch** zeigt alle Switches, die Ports mit Link
 | | |
 |---|---|
 | ![Hell](docs/images/panel-device-light.png) | ![Einstellungen](docs/images/panel-settings.png) |
+
+## VLAN (802.1Q)
+
+![VLAN-Editor](docs/images/panel-vlan.png)
+
+Die Ansicht **VLAN** im Panel sehen nur Administratoren.
+
+> **Voraussetzung:** Die **Port-Isolation am Gerät muss ausgeschaltet** sein (Modus-Schalter auf „Web"). Sonst sind die Ports unabhängig von
+> den VLAN-Einstellungen voneinander getrennt.
+>
+> **Warnung:** Eine falsche VLAN-Einstellung kann den Switch und die Geräte dahinter unerreichbar machen. Dann hilft nur ein Zurücksetzen am Gerät.
+>
+> **Zurücksetzen am Gerät** (laut Anleitung): Den Modus-Schalter bei Stellung „Web“ auf „Cloud“ und innerhalb von 1 Sekunde
+> zurück auf „Web“ schalten. Der Switch startet mit Werkseinstellungen neu, **alle** Einstellungen gehen verloren.
+
+- **VLAN 1** ist das Standard-VLAN: Ab Werk liegen alle Ports darin. Der Switch ist **nur über VLAN 1** verwaltbar.
+- Bis zu 16 weitere VLANs mit den IDs 2 bis 4094.
+- Der **Porttyp gilt für den ganzen Port**: *Access* = untagged, genau ein VLAN. *Trunk* = trägt **alle** am Switch angelegten VLANs, VLAN 1
+  untagged, die anderen tagged. Ein VLAN, das nicht in der Liste steht, kommt nicht durch: Lege es an, auch wenn kein Access-Port es nutzt.
+  Ein Trunk lässt sich nicht auf bestimmte VLANs begrenzen, und eine PVID-Einstellung hat der Switch nicht.
+- Sobald es ein VLAN gibt, muss mindestens ein Port Trunk sein.
+- **LAN1 und LAN2** lassen sich nie als Access-Port in ein anderes VLAN legen. Erreichst du den Switch über einen nummerierten Port, nimm
+  diesen Port in kein anderes VLAN: Davor schützt der Editor nicht.
+- Änderungen sammelst du zuerst, prüfst die Zusammenfassung und bestätigst. Geschrieben wird einmal, danach liest die Integration zur Kontrolle zurück.
+- VLAN-Namen speichert Home Assistant, nicht der Switch.
+- Nutzt der Switch MTU-VLAN oder portbasiertes VLAN, wird nur der Modus angezeigt. Ein Wechsel auf 802.1Q löscht diese Konfiguration.
 
 ## Lovelace-Karte
 
@@ -93,7 +120,7 @@ scheme: cockpit
 | Warnschwelle, Neustart | Switch | Neustart aus |
 
 Die Ports heißen wie auf dem Gehäuse aufgedruckt (1 bis 8, LAN1, LAN2). **Schreiben ist auf die PoE-Ports begrenzt**: Ein falscher Wert an einem Uplink könnte die
-Verbindung zum Switch kappen.
+Verbindung zum Switch kappen. Die einzige Ausnahme ist der VLAN-Editor mit seinem eigenen Schutz (siehe oben).
 
 ## Sicherheitshinweise
 
@@ -103,7 +130,7 @@ Verbindung zum Switch kappen.
 
 ## Nicht enthalten
 
-VLAN-Bearbeitung (geplant für 1.1.0), Loop-Erkennung, einen einzelnen Port ganz abschalten, Firmware-Update, Passwortwechsel, Backups, Cloud-Zugriff.
+Bearbeiten von MTU-VLAN und portbasiertem VLAN, Loop-Erkennung, einen einzelnen Port ganz abschalten, Firmware-Update, Passwortwechsel, Backups, Cloud-Zugriff.
 
 ## Fehlersuche
 
@@ -112,6 +139,7 @@ VLAN-Bearbeitung (geplant für 1.1.0), Loop-Erkennung, einen einzelnen Port ganz
 | „Der Switch hat die Verbindung nicht angenommen ..." | Eine andere Sitzung ist aktiv (Browser?) oder der Switch startet neu. Wird automatisch wiederholt. |
 | „Der Switch hat das Passwort abgelehnt." | Falsches Passwort, oder das Passwort wurde geändert, ohne das beschriebene Abmelden / Anmelden / Abmelden. Home Assistant bietet eine erneute Anmeldung an. |
 | Der Switch ist gar nicht erreichbar | Prüfe, ob der Modus-Schalter am Gerät auf „Web" steht. |
+| Geräte an den Ports erreichen sich nicht | Prüfe, ob die Port-Isolation am Gerät ausgeschaltet ist, und die VLAN-Einstellungen. |
 | Im Hinzufügen-Dialog wird nichts gefunden | Die Suche braucht Home Assistant im selben Netzsegment (kein NAT, kein VLAN ohne Multicast). Gib stattdessen die Adresse ein. |
 
 ## Entwicklung

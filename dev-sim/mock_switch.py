@@ -13,7 +13,9 @@ from __future__ import annotations
 
 import argparse
 import copy
+import functools
 import json
+import operator
 import secrets
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -32,6 +34,7 @@ class State:
         self.logins = 0
         self.reboot_drops = False  # real device behaviour is not known: test both
         self.reboots = 0
+        self.links: dict[int, int] = {}  # link codes of switched off ports
 
 
 def build_all(st: State) -> dict:
@@ -67,6 +70,16 @@ def handle(st: State, cmd: int, calldata: dict | None) -> dict:
         return reply(cmd, {"sn": []})
     if cmd in (116, 117):
         return reply(cmd, {}, -1, "parameter error")
+    if cmd == 109 and calldata:
+        stored = {k: calldata[k] for k in ("vlan", "vlantype", "porttype", "vlanid", "vlanport")}
+        if stored["vlantype"] == 1:
+            # as the real device: no access port in two VLANs, trunk ports are not stored as members
+            access = [mask & ~stored["porttype"] for mask in stored["vlanport"]]
+            if sum(bin(mask).count("1") for mask in access) != bin(functools.reduce(operator.or_, access, 0)).count("1"):
+                return reply(109, {}, 1001, "parameter error")
+            stored["vlanport"] = access
+        d["vlan"] = stored
+        return reply(109, {"vlan": "ok"})
     if cmd == 103 and calldata:
         opcode = int(calldata.get("opcode", 0))
         kind, index, value = opcode & 0xF, (opcode >> 4) & 0x1F, opcode >> 9
@@ -76,6 +89,12 @@ def handle(st: State, cmd: int, calldata: dict | None) -> dict:
                 det["pw"][index] = "0"
         elif kind == 0 and index < len(det["phyc"]):
             det["phyc"][index] = value
+            # a port that is switched off loses its link until it is switched on again
+            if not value:
+                st.links.setdefault(index, det["link"][index])
+                det["link"][index] = 0
+            elif index in st.links:
+                det["link"][index] = st.links.pop(index)
         return reply(103, {"config": "ok"})
     if calldata:
         # every write stores {key: value} under the same key it acknowledges with

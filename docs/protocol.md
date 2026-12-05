@@ -67,7 +67,33 @@ Reboot (104) was also tested: the switch was unreachable right away, answered ag
 all settings kept, PoE and links back. Whether the device acknowledges `reboot` before it restarts was not recorded, so the
 client sends the command once and treats a dropped connection as sent.
 
-Not verified on a real device: everything VLAN related.
+VLAN writes: see the VLAN section below.
+
+## VLAN (cmd 109, from the vendor web UI source)
+The write sends the complete object `{"vlan": 0/1, "vlantype": 1|2|3, "vlanid": [..], "vlanport": [..], "porttype": n}`,
+acknowledged with `vlan: "ok"`; cmd 200 reports it under `vlan`.
+* `vlantype` 1 = 802.1Q, 2 = MTU VLAN, 3 = port VLAN. Changing the type deletes the previous configuration.
+* `vlanport[i]` = member bitmask of `vlanid[i]`, `porttype` = bitmask of the trunk ports. Bit n = array index n.
+* 802.1Q: ids 2..4094, at most 16, VLAN 1 is implicit. Access/trunk is set per port, there is no PVID.
+  The web UI refuses a VLAN list without any trunk port, and says the switch is managed through VLAN 1 only.
+* The editor allows one VLAN per access port and shows as VLAN 1 the ports that are in no other VLAN (as the web UI does).
+
+### Verified on a real GPS208
+* An access port in VLAN 20 got an address of that VLAN, over an uplink trunk.
+* VLAN 1 stays untagged on a trunk port: the switch stayed manageable over the LAN1 trunk, and the device on a numbered
+  trunk port got its address of the untagged network again.
+* The switch **drops trunk ports from `vlanport`** when it stores them (written `[576]`, trunks LAN1 and 2: reported `[0]`).
+  A trunk carries a listed VLAN without being in its mask. The integration therefore lists access ports only and adds the trunks to
+  every mask it sends.
+* An access port in two VLANs is refused: `errcode 1001` "parameter error".
+* cmd 103 port mode 0 switches a port off (link drops), the previous mode brings it back.
+* A numbered trunk port passes VLAN 1 untagged and the listed VLANs tagged (computer with two tagged VLANs, both got
+  addresses by DHCP).
+* A VLAN that is not listed does not pass a trunk: after removing it, DHCP requests tagged with it stayed unanswered and
+  no frame of it arrived, although the uplink carries it.
+* The VLAN configuration survives a power cycle.
+* Not verified: a mask of 0 in a write (the integration never sends one).
+
 Unclear: loop detection (cmd 115 has two UI pages with different keys), how a port is administratively disabled
 (`AdminState` is read only; port mode 0 = down is the candidate).
 
