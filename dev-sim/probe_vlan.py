@@ -7,7 +7,7 @@
 
 show   = print the ports with link and the current configuration (read only).
 apply  = replace the configuration. `--vlan ID:ports` (repeatable, access ports comma separated, may be empty),
-         `--trunk ports` = tagged ports (they carry every VLAN), all others are access (untagged). The configuration STAYS on the switch
+         `--trunk ports` = tagged ports (they carry every listed VLAN), all others are access (untagged). The configuration STAYS on the switch
          so the traffic can be examined. `--allow-multi-access` permits one access port in several VLANs (test only).
 reset  = factory state: VLAN off, no VLANs, no trunks.
 bounce = switch one numbered port off (port mode "down") and on again, so the device on it asks for a new address.

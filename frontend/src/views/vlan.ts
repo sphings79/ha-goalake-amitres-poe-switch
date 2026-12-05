@@ -346,7 +346,7 @@ export class GpVlan extends ViewBase {
                 (v) => html`<tr>
                   <td class="first"><span class="id">${v.id}</span>${this._name(d, draft, v.id)}</td>
                   ${ports.map((p) => {
-                    // a trunk carries every VLAN, there is nothing to choose
+                    // a trunk carries every listed VLAN, there is nothing to choose
                     const carries = trunk(p);
                     // an uplink must not be an access port of another VLAN: the switch is managed through VLAN 1
                     // (a membership made elsewhere stays removable)

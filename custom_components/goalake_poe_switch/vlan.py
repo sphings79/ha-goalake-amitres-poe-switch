@@ -5,8 +5,8 @@ The device always receives the complete object {vlan, vlantype, vlanid[], vlanpo
 all other ports are access (untagged). Bit n stands for array index n. The port type is a property of
 the port, the device has no per-VLAN tagged/untagged setting. VLAN 1 is built in and never listed.
 
-Seen on a real GPS208: a trunk port carries a VLAN whether or not it is in the member mask, and the switch drops
-trunk ports from the masks it stores. A VlanConfig therefore lists access ports only; `to_calldata` adds the trunk
+Seen on a real GPS208: a trunk port carries every listed VLAN whether or not it is in its member mask (VLANs that
+are not listed do not pass), and the switch drops trunk ports from the masks it stores. A VlanConfig therefore lists access ports only; `to_calldata` adds the trunk
 ports to every mask (as written and acknowledged on the device, a mask is then never empty). An access port in two
 VLANs is refused by the switch.
 
