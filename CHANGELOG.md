@@ -8,6 +8,7 @@
 - Protection against locking yourself out: LAN1 and LAN2 can never become access ports of another VLAN. Changes are summarised,
   confirmed, written once and read back; a configuration changed in the meantime is not overwritten.
 - Documentation: port isolation on the device must be off.
+- Panel and card show the state of every port as a coloured RJ45 jack instead of a dot.
 
 ## 1.0.1
 

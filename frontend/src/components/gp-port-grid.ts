@@ -42,8 +42,8 @@ export class GpPortGrid extends LitElement {
     }
     :host([compact]) button.port {
       min-width: 0;
-      width: 21px;
-      height: 21px;
+      width: 24px;
+      height: 23px;
       padding: 0;
       border-radius: 5px;
     }
@@ -60,23 +60,43 @@ export class GpPortGrid extends LitElement {
       border-color: var(--gp-accent, #2ae6dc);
       box-shadow: 0 0 0 1px var(--gp-accent, #2ae6dc);
     }
-    .led {
-      width: 9px;
-      height: 9px;
-      border-radius: 50%;
-      background: var(--gp-track, #132434);
+    /* status of a port: the colour of its RJ45 jack */
+    .jack {
+      display: block;
+      width: 24px;
+      height: 21px;
     }
-    .linked .led {
-      background: var(--gp-ok, #35d67a);
-      box-shadow: 0 0 6px var(--gp-ok, #35d67a);
+    .jack .body {
+      fill: var(--gp-track, #132434);
+      stroke: var(--gp-dim, #5d7d92);
+      stroke-width: 2;
     }
-    .poe-on .led {
-      background: var(--gp-accent, #2ae6dc);
-      box-shadow: 0 0 6px var(--gp-accent, #2ae6dc);
+    .jack .pins {
+      stroke: var(--gp-dim, #5d7d92);
+      stroke-width: 2;
     }
-    .poe-off {
-      border-style: dashed !important;
-      border-color: var(--gp-crit, #ff4d5e) !important;
+    .linked .jack .body {
+      fill: var(--gp-ok, #35d67a);
+      stroke: var(--gp-ok, #35d67a);
+    }
+    .poe-on .jack .body {
+      fill: var(--gp-accent, #2ae6dc);
+      stroke: var(--gp-accent, #2ae6dc);
+    }
+    .linked .jack .pins,
+    .poe-on .jack .pins {
+      stroke: var(--gp-inset, #0d1723);
+    }
+    .poe-off .jack .body {
+      stroke: var(--gp-crit, #ff4d5e);
+      stroke-width: 3;
+      stroke-dasharray: 5 3;
+    }
+    .poe-off:not(.linked) .jack .body {
+      fill: none;
+    }
+    .poe-off:not(.linked) .jack .pins {
+      stroke: var(--gp-crit, #ff4d5e);
     }
     .num {
       font-family: var(--gp-mono, monospace);
@@ -93,7 +113,9 @@ export class GpPortGrid extends LitElement {
     :host([compact]) .sub {
       display: none;
     }
-    :host([compact]) .led {
+    :host([compact]) .jack {
+      width: 18px;
+      height: 16px;
       margin: auto;
     }
   `;
@@ -115,7 +137,10 @@ export class GpPortGrid extends LitElement {
             title="${p.label}"
             @click=${() => !this.readonly && this.dispatchEvent(new CustomEvent("port-select", { detail: p.index }))}
           >
-            <span class="led"></span>
+            <svg class="jack" viewBox="0 0 44 38" aria-hidden="true">
+              <path class="body" d="M2 2H42V26H34V31H29V36H15V31H10V26H2Z" />
+              <path class="pins" d="M13 5V11M17 5V11M21 5V11M25 5V11M29 5V11M33 5V11" />
+            </svg>
             <span class="num">${p.label}</span>
             <span class="sub">${p.is_poe ? (p.power_w ? watts(p.power_w) : "") : p.connected ? `${p.speed_mbps}M` : ""}</span>
           </button>`,
