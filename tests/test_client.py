@@ -150,6 +150,19 @@ def test_model_from_serial():
     assert api.model_from_serial("xyz") is None
 
 
+def test_port_label_default_layout_is_descending():
+    # GPS208: 8 PoE ports + 2 uplinks, verified on hardware
+    assert [api.port_label(i, 8, 10, "GPS208000000000SIM") for i in (0, 7)] == ["8", "1"]
+    assert [api.port_label(i, 8, 10) for i in (8, 9)] == ["LAN2", "LAN1"]
+
+
+def test_port_label_ascending_layout_gps316():
+    # GPS316V-1CDA (issue #5): index 0-15 = ports 1-16, 16 = LAN1, 17 = LAN2, 18 = SFP
+    sn = "GPS316000000000SIM"
+    assert [api.port_label(i, 16, 19, sn) for i in (0, 1, 15)] == ["1", "2", "16"]
+    assert [api.port_label(i, 16, 19, sn) for i in (16, 17, 18)] == ["LAN1", "LAN2", "SFP"]
+
+
 async def test_writes_change_the_device(start_sim, http):
     st, port = start_sim()
     c = client(http, port)

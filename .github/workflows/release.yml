@@ -1,0 +1,31 @@
+name: Release
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: write
+
+jobs:
+  zip:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Set the version from the tag
+        run: |
+          version="${GITHUB_REF#refs/tags/}"
+          jq --arg v "${version#v}" '.version = $v' \
+            custom_components/goalake_poe_switch/manifest.json > manifest.tmp
+          mv manifest.tmp custom_components/goalake_poe_switch/manifest.json
+
+      - name: Build the archive
+        run: |
+          cd custom_components/goalake_poe_switch
+          zip -r ../../goalake_poe_switch.zip . -x '*.pyc' -x '__pycache__/*'
+
+      - name: Attach it to the release
+        run: gh release upload "${GITHUB_REF#refs/tags/}" goalake_poe_switch.zip --clobber
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
