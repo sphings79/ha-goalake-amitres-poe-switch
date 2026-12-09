@@ -118,6 +118,7 @@ export const baseStyles = css`
     cursor: not-allowed;
   }
   select,
+  input[type="text"],
   input[type="number"] {
     font: inherit;
     color: var(--gp-fg);

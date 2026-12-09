@@ -195,7 +195,7 @@ export class GoalakePoeSwitchPanel extends LitElement {
       >
         ${this._error ? html`<div class="error" role="alert">${this._error}</div>` : nothing}
         ${this._view === "overview" ? html`<gp-overview .t=${this._t} .devices=${this._devices}></gp-overview>` : nothing}
-        ${this._view === "device" ? html`<gp-device .t=${this._t} .admin=${admin} .devices=${this._devices} .selectedId=${this._selectedId}></gp-device>` : nothing}
+        ${this._view === "device" ? html`<gp-device .t=${this._t} .admin=${admin} .hass=${this.hass} .devices=${this._devices} .selectedId=${this._selectedId}></gp-device>` : nothing}
         ${this._view === "vlan" ? html`<gp-vlan .t=${this._t} .admin=${admin} .hass=${this.hass} .devices=${this._devices} .selectedId=${this._selectedId}></gp-vlan>` : nothing}
         ${this._view === "settings" ? html`<gp-settings .t=${this._t} .admin=${admin} .settings=${this._settings} .devices=${this._devices} .selectedId=${this._selectedId}></gp-settings>` : nothing}
       </main>

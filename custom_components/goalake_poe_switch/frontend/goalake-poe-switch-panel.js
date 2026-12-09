@@ -1,4 +1,4 @@
-import{i as x,n as h,a as L,e as n,g as k,b as D,r as p,A as d,w as j,s as z,h as M,S as R,j as W,k as H,t as X,D as J,c as K,f as Q,d as Y,l as Z}from"./goalake-poe-switch-shared.js";var tt=Object.defineProperty,et=Object.getOwnPropertyDescriptor,T=(t,e,s,a)=>{for(var i=a>1?void 0:a?et(e,s):e,r=t.length-1,o;r>=0;r--)(o=t[r])&&(i=(a?o(e,s,i):o(i))||i);return a&&i&&tt(e,s,i),i};let P=class extends L{constructor(){super(...arguments),this.checked=!1,this.disabled=!1}render(){return n`<button
+import{i as x,n as h,a as L,e as n,g as k,b as O,r as c,A as d,w as N,s as z,h as M,S as R,j as W,k as H,t as K,D as X,c as J,f as Q,d as Y,l as Z}from"./goalake-poe-switch-shared.js";var tt=Object.defineProperty,et=Object.getOwnPropertyDescriptor,T=(e,t,s,r)=>{for(var a=r>1?void 0:r?et(t,s):t,i=e.length-1,o;i>=0;i--)(o=e[i])&&(a=(r?o(t,s,a):o(a))||a);return r&&a&&tt(t,s,a),a};let P=class extends L{constructor(){super(...arguments),this.checked=!1,this.disabled=!1}render(){return n`<button
       role="switch"
       aria-checked=${this.checked?"true":"false"}
       ?disabled=${this.disabled}
@@ -39,21 +39,21 @@ import{i as x,n as h,a as L,e as n,g as k,b as D,r as p,A as d,w as j,s as z,h a
       transform: translateX(18px);
       background: var(--gp-on-accent, #04141a);
     }
-  `;T([h({type:Boolean})],P.prototype,"checked",2);T([h({type:Boolean})],P.prototype,"disabled",2);P=T([k("gp-toggle")],P);var st=Object.defineProperty,V=(t,e,s,a)=>{for(var i=void 0,r=t.length-1,o;r>=0;r--)(o=t[r])&&(i=o(e,s,i)||i);return i&&st(e,s,i),i};class I extends L{constructor(){super(...arguments),this.t=e=>e,this.admin=!1}fire(e,s){this.dispatchEvent(new CustomEvent(e,{detail:s,bubbles:!0,composed:!0}))}write(e,s){this.fire("write",{entry_id:e,request:s})}}V([h({attribute:!1})],I.prototype,"t");V([h({type:Boolean})],I.prototype,"admin");var it=Object.defineProperty,at=Object.getOwnPropertyDescriptor,$=(t,e,s,a)=>{for(var i=a>1?void 0:a?at(e,s):e,r=t.length-1,o;r>=0;r--)(o=t[r])&&(i=(a?o(e,s,i):o(i))||i);return a&&i&&it(e,s,i),i};const rt=["down","10m_half","10m_full","100m_half","100m_full","1000m_full"];let g=class extends I{constructor(){super(...arguments),this.devices=[],this.selectedId="",this._port=null,this._pending=null,this._limitUp="",this._limitDown="",this._limitPort=null}get _device(){return this.devices.find(t=>t.entry_id===this.selectedId)??this.devices[0]}render(){const t=this._device;if(!t)return n`<div class="card note">${this.t("overview.empty")}</div>`;const e=this._port===null?void 0:t.ports.find(s=>s.index===this._port);return n`
+  `;T([h({type:Boolean})],P.prototype,"checked",2);T([h({type:Boolean})],P.prototype,"disabled",2);P=T([k("gp-toggle")],P);var st=Object.defineProperty,V=(e,t,s,r)=>{for(var a=void 0,i=e.length-1,o;i>=0;i--)(o=e[i])&&(a=o(t,s,a)||a);return a&&st(t,s,a),a};class I extends L{constructor(){super(...arguments),this.t=t=>t,this.admin=!1}fire(t,s){this.dispatchEvent(new CustomEvent(t,{detail:s,bubbles:!0,composed:!0}))}write(t,s){this.fire("write",{entry_id:t,request:s})}}V([h({attribute:!1})],I.prototype,"t");V([h({type:Boolean})],I.prototype,"admin");var it=Object.defineProperty,at=Object.getOwnPropertyDescriptor,g=(e,t,s,r)=>{for(var a=r>1?void 0:r?at(t,s):t,i=e.length-1,o;i>=0;i--)(o=e[i])&&(a=(r?o(t,s,a):o(a))||a);return r&&a&&it(t,s,a),a};const rt=["down","10m_half","10m_full","100m_half","100m_full","1000m_full"];let v=class extends I{constructor(){super(...arguments),this.devices=[],this.selectedId="",this._port=null,this._pending=null,this._limitUp="",this._limitDown="",this._name="",this._nameError="",this._limitPort=null,this._namePort=null}get _device(){return this.devices.find(e=>e.entry_id===this.selectedId)??this.devices[0]}render(){const e=this._device;if(!e)return n`<div class="card note">${this.t("overview.empty")}</div>`;const t=this._port===null?void 0:e.ports.find(s=>s.index===this._port);return n`
       ${this.devices.length>1?n`<div class="tabs">
-            ${this.devices.map(s=>n`<button class="tab ${s.entry_id===t.entry_id?"active":""}" @click=${()=>this._choose(s.entry_id)}>${s.title}</button>`)}
+            ${this.devices.map(s=>n`<button class="tab ${s.entry_id===e.entry_id?"active":""}" @click=${()=>this._choose(s.entry_id)}>${s.title}</button>`)}
           </div>`:d}
       <div class="grid stats">
-        ${this._stat("stat.power",j(t.total_power_w))}
-        ${this._stat("stat.voltage",t.voltage_v===null?"–":`${t.voltage_v} V`)}
-        ${this._stat("stat.temperature",t.temperature_c===null?"–":`${t.temperature_c.toFixed(1)} °C`)}
-        ${this._stat("stat.firmware",t.firmware)}
-        ${this._stat("stat.cloud",t.cloud_status===null?"–":this.t(t.cloud_status?"stat.cloud_on":"stat.cloud_off"))}
+        ${this._stat("stat.power",N(e.total_power_w))}
+        ${this._stat("stat.voltage",e.voltage_v===null?"–":`${e.voltage_v} V`)}
+        ${this._stat("stat.temperature",e.temperature_c===null?"–":`${e.temperature_c.toFixed(1)} °C`)}
+        ${this._stat("stat.firmware",e.firmware)}
+        ${this._stat("stat.cloud",e.cloud_status===null?"–":this.t(e.cloud_status?"stat.cloud_on":"stat.cloud_off"))}
       </div>
       <div class="card">
-        <gp-port-grid .ports=${t.ports} .selected=${this._port} @port-select=${s=>this._port=s.detail}></gp-port-grid>
+        <gp-port-grid show-names .ports=${e.ports} .selected=${this._port} @port-select=${s=>this._port=s.detail}></gp-port-grid>
       </div>
-      <div class="card detail">${e?this._portDetail(t,e):n`<span class="note">${this.t("port.hint")}</span>`}</div>
+      <div class="card detail">${t?this._portDetail(e,t):n`<span class="note">${this.t("port.hint")}</span>`}</div>
       <gp-confirm
         ?open=${this._pending!==null}
         .heading=${this.t("confirm.title")}
@@ -63,69 +63,77 @@ import{i as x,n as h,a as L,e as n,g as k,b as D,r as p,A as d,w as j,s as z,h a
         @cancel=${()=>this._pending=null}
         @confirm=${()=>{const s=this._pending?.run;this._pending=null,s?.()}}
       ></gp-confirm>
-    `}_stat(t,e){return n`<div class="card stat"><div class="label">${this.t(t)}</div><div class="value">${e}</div></div>`}_choose(t){this._port=null,this.fire("select-device",t)}_portDetail(t,e){const s=i=>this.write(t.entry_id,{...i,index:e.index}),a=this.admin&&e.is_poe;return this._limitPort!==e.index&&(this._limitPort=e.index,this._limitUp=String(e.limit_up_mbps??0),this._limitDown=String(e.limit_down_mbps??0)),n`
-      <h2>${this.t("port.title",{port:e.label})}</h2>
+    `}_stat(e,t){return n`<div class="card stat"><div class="label">${this.t(e)}</div><div class="value">${t}</div></div>`}_choose(e){this._port=null,this.fire("select-device",e)}_portDetail(e,t){const s=i=>this.write(e.entry_id,{...i,index:t.index}),r=this.admin&&t.is_poe;this._limitPort!==t.index&&(this._limitPort=t.index,this._limitUp=String(t.limit_up_mbps??0),this._limitDown=String(t.limit_down_mbps??0));const a=`${e.entry_id}:${t.index}:${t.name??""}`;return this._namePort!==a&&(this._namePort=a,this._name=t.name??"",this._nameError=""),n`
+      <h2>${this.t("port.title",{port:t.label})}${t.name?n` – ${t.name}`:d}</h2>
+      ${this.admin?n`<div class="row">
+              <span>${this.t("port.name")}</span>
+              <span class="limit">
+                <input type="text" maxlength="40" .value=${this._name} @input=${i=>this._name=i.target.value} />
+                <button class="btn" @click=${()=>void this._saveName(e,t)}>${this.t("port.save_name")}</button>
+              </span>
+            </div>
+            ${this._nameError?n`<p class="note" role="alert">${this._nameError}</p>`:n`<p class="note">${this.t("port.name_hint")}</p>`}`:d}
       <div class="metrics">
-        <div><div class="label">${this.t("port.link")}</div><div class="value">${e.connected?z(e.speed_mbps):this.t("port.no_link")}</div></div>
-        ${e.is_poe?n`<div><div class="label">${this.t("port.power")}</div><div class="value">${j(e.power_w)}</div></div>`:d}
-        <div><div class="label">${this.t("port.tx")}</div><div class="value">${M(e.tx_kbps)}</div></div>
-        <div><div class="label">${this.t("port.rx")}</div><div class="value">${M(e.rx_kbps)}</div></div>
+        <div><div class="label">${this.t("port.link")}</div><div class="value">${t.connected?z(t.speed_mbps):this.t("port.no_link")}</div></div>
+        ${t.is_poe?n`<div><div class="label">${this.t("port.power")}</div><div class="value">${N(t.power_w)}</div></div>`:d}
+        <div><div class="label">${this.t("port.tx")}</div><div class="value">${M(t.tx_kbps)}</div></div>
+        <div><div class="label">${this.t("port.rx")}</div><div class="value">${M(t.rx_kbps)}</div></div>
       </div>
-      ${e.is_poe?d:n`<p class="note">${this.t("port.uplink_note")}</p>`}
-      ${e.is_poe&&!this.admin?n`<p class="note">${this.t("admin.required")}</p>`:d}
-      ${e.is_poe?n`
+      ${t.is_poe?d:n`<p class="note">${this.t("port.uplink_note")}</p>`}
+      ${t.is_poe&&!this.admin?n`<p class="note">${this.t("admin.required")}</p>`:d}
+      ${t.is_poe?n`
             <div class="row">
               <span>${this.t("port.poe")}</span>
               <gp-toggle
-                .checked=${e.poe_enabled===!0}
-                ?disabled=${!a}
-                @toggle=${i=>i.detail?s({action:"poe",value:!0}):this._ask(this.t("confirm.poe_off",{port:e.label}),()=>s({action:"poe",value:!1}))}
+                .checked=${t.poe_enabled===!0}
+                ?disabled=${!r}
+                @toggle=${i=>i.detail?s({action:"poe",value:!0}):this._ask(this.t("confirm.poe_off",{port:t.label}),()=>s({action:"poe",value:!1}))}
               ></gp-toggle>
             </div>
             <div class="row">
               <span>${this.t("port.extend")}</span>
               <gp-toggle
-                .checked=${e.phy_mode==="10m_half"||e.phy_mode==="10m_full"}
-                ?disabled=${!a}
+                .checked=${t.phy_mode==="10m_half"||t.phy_mode==="10m_full"}
+                ?disabled=${!r}
                 @toggle=${i=>s({action:"extend",value:i.detail})}
               ></gp-toggle>
             </div>
             <div class="row">
               <span>${this.t("port.mode")}</span>
-              <select ?disabled=${!a} .value=${e.phy_mode??""} @change=${i=>s({action:"mode",value:i.target.value})}>
-                ${rt.map(i=>n`<option value=${i} ?selected=${e.phy_mode===i}>${this.t(`mode.${i}`)}</option>`)}
+              <select ?disabled=${!r} .value=${t.phy_mode??""} @change=${i=>s({action:"mode",value:i.target.value})}>
+                ${rt.map(i=>n`<option value=${i} ?selected=${t.phy_mode===i}>${this.t(`mode.${i}`)}</option>`)}
               </select>
             </div>
             <div class="row">
               <span>${this.t("port.priority")}</span>
-              <select ?disabled=${!a} @change=${i=>s({action:"priority",value:Number(i.target.value)})}>
-                ${[0,1,2,3,4,5,6].map(i=>n`<option value=${i} ?selected=${e.priority===i}>${i}</option>`)}
+              <select ?disabled=${!r} @change=${i=>s({action:"priority",value:Number(i.target.value)})}>
+                ${[0,1,2,3,4,5,6].map(i=>n`<option value=${i} ?selected=${t.priority===i}>${i}</option>`)}
               </select>
             </div>
             <div class="row">
               <span>${this.t("port.limit_up")}</span>
               <span class="limit">
-                <input type="number" min="0" max="1000" .value=${this._limitUp} ?disabled=${!a} @input=${i=>this._limitUp=i.target.value} />
-                <button class="btn" ?disabled=${!a} @click=${()=>s({action:"limit_up",value:Number(this._limitUp)})}>${this.t("port.apply")}</button>
+                <input type="number" min="0" max="1000" .value=${this._limitUp} ?disabled=${!r} @input=${i=>this._limitUp=i.target.value} />
+                <button class="btn" ?disabled=${!r} @click=${()=>s({action:"limit_up",value:Number(this._limitUp)})}>${this.t("port.apply")}</button>
               </span>
             </div>
             <div class="row">
               <span>${this.t("port.limit_down")}</span>
               <span class="limit">
-                <input type="number" min="0" max="1000" .value=${this._limitDown} ?disabled=${!a} @input=${i=>this._limitDown=i.target.value} />
-                <button class="btn" ?disabled=${!a} @click=${()=>s({action:"limit_down",value:Number(this._limitDown)})}>${this.t("port.apply")}</button>
+                <input type="number" min="0" max="1000" .value=${this._limitDown} ?disabled=${!r} @input=${i=>this._limitDown=i.target.value} />
+                <button class="btn" ?disabled=${!r} @click=${()=>s({action:"limit_down",value:Number(this._limitDown)})}>${this.t("port.apply")}</button>
               </span>
             </div>
             <div class="row">
               <span>${this.t("port.flow")}</span>
-              <gp-toggle .checked=${e.flow_control===!0} ?disabled=${!a} @toggle=${i=>s({action:"flow",value:i.detail})}></gp-toggle>
+              <gp-toggle .checked=${t.flow_control===!0} ?disabled=${!r} @toggle=${i=>s({action:"flow",value:i.detail})}></gp-toggle>
             </div>
             <div class="row">
               <span></span>
-              <button class="btn danger" ?disabled=${!a} @click=${()=>this._ask(this.t("confirm.restart_port",{port:e.label}),()=>s({action:"restart_port"}))}>${this.t("port.restart")}</button>
+              <button class="btn danger" ?disabled=${!r} @click=${()=>this._ask(this.t("confirm.restart_port",{port:t.label}),()=>s({action:"restart_port"}))}>${this.t("port.restart")}</button>
             </div>
           `:d}
-    `}_ask(t,e){this._pending={message:t,run:e}}};g.styles=[D,x`
+    `}async _saveName(e,t){const s={};for(const a of e.ports)a.name&&(s[String(a.index)]=a.name);const r=this._name.trim();r?s[String(t.index)]=r:delete s[String(t.index)];try{this._nameError="",await this.hass.callWS({type:"goalake_poe_switch/port/names",entry_id:e.entry_id,names:s})}catch(a){const{message:i}=a??{};this._nameError=this.t("error.write",{message:i??String(a)})}}_ask(e,t){this._pending={message:e,run:t}}};v.styles=[O,x`
       .tabs {
         display: flex;
         gap: 8px;
@@ -167,39 +175,43 @@ import{i as x,n as h,a as L,e as n,g as k,b as D,r as p,A as d,w as j,s as z,h a
       .limit input {
         width: 90px;
       }
-    `];$([h({attribute:!1})],g.prototype,"devices",2);$([h()],g.prototype,"selectedId",2);$([p()],g.prototype,"_port",2);$([p()],g.prototype,"_pending",2);$([p()],g.prototype,"_limitUp",2);$([p()],g.prototype,"_limitDown",2);g=$([k("gp-device")],g);var nt=Object.defineProperty,ot=Object.getOwnPropertyDescriptor,q=(t,e,s,a)=>{for(var i=a>1?void 0:a?ot(e,s):e,r=t.length-1,o;r>=0;r--)(o=t[r])&&(i=(a?o(e,s,i):o(i))||i);return a&&i&&nt(e,s,i),i};let C=class extends I{constructor(){super(...arguments),this.devices=[]}render(){if(!this.devices.length)return n`<div class="card note">${this.t("overview.empty")}</div>`;const t=this.devices.reduce((e,s)=>e+(s.total_power_w??0),0);return n`
+      .limit input[type="text"] {
+        width: 220px;
+        max-width: 100%;
+      }
+    `];g([h({attribute:!1})],v.prototype,"hass",2);g([h({attribute:!1})],v.prototype,"devices",2);g([h()],v.prototype,"selectedId",2);g([c()],v.prototype,"_port",2);g([c()],v.prototype,"_pending",2);g([c()],v.prototype,"_limitUp",2);g([c()],v.prototype,"_limitDown",2);g([c()],v.prototype,"_name",2);g([c()],v.prototype,"_nameError",2);v=g([k("gp-device")],v);var nt=Object.defineProperty,ot=Object.getOwnPropertyDescriptor,q=(e,t,s,r)=>{for(var a=r>1?void 0:r?ot(t,s):t,i=e.length-1,o;i>=0;i--)(o=e[i])&&(a=(r?o(t,s,a):o(a))||a);return r&&a&&nt(t,s,a),a};let j=class extends I{constructor(){super(...arguments),this.devices=[]}render(){if(!this.devices.length)return n`<div class="card note">${this.t("overview.empty")}</div>`;const e=this.devices.reduce((t,s)=>t+(s.total_power_w??0),0);return n`
       <div class="summary">
         <div>
           <div class="label">${this.t("overview.total_power")}</div>
-          <div class="value big">${j(t)}</div>
+          <div class="value big">${N(e)}</div>
         </div>
         <div>
           <div class="label">${this.t("overview.switches")}</div>
           <div class="value big">${this.devices.length}</div>
         </div>
       </div>
-      <div class="grid cards">${this.devices.map(e=>this._card(e))}</div>
-    `}_card(t){const e=t.ports.filter(s=>s.connected).length;return n`<div class="card" @click=${()=>this.fire("open-device",t.entry_id)}>
+      <div class="grid cards">${this.devices.map(t=>this._card(t))}</div>
+    `}_card(e){const t=e.ports.filter(s=>s.connected).length;return n`<div class="card" @click=${()=>this.fire("open-device",e.entry_id)}>
       <div class="head">
         <div>
-          <div class="title">${t.title}</div>
-          <div class="note">${t.model??""} ${t.firmware}</div>
+          <div class="title">${e.title}</div>
+          <div class="note">${e.model??""} ${e.firmware}</div>
         </div>
-        <span class="pill ${t.available?"ok":"bad"}">${this.t(t.available?"state.online":"state.offline")}</span>
+        <span class="pill ${e.available?"ok":"bad"}">${this.t(e.available?"state.online":"state.offline")}</span>
       </div>
       <div class="metrics">
         <div>
           <div class="label">${this.t("stat.power")}</div>
-          <div class="value">${j(t.total_power_w)}</div>
+          <div class="value">${N(e.total_power_w)}</div>
         </div>
         <div>
           <div class="label">${this.t("stat.temperature")}</div>
-          <div class="value">${t.temperature_c===null?"–":`${t.temperature_c.toFixed(1)} °C`}</div>
+          <div class="value">${e.temperature_c===null?"–":`${e.temperature_c.toFixed(1)} °C`}</div>
         </div>
       </div>
-      <gp-port-grid compact .ports=${t.ports}></gp-port-grid>
-      <div class="note" style="margin-top:8px">${this.t("overview.ports_linked",{n:e,m:t.ports.length})}</div>
-    </div>`}};C.styles=[D,x`
+      <gp-port-grid compact .ports=${e.ports}></gp-port-grid>
+      <div class="note" style="margin-top:8px">${this.t("overview.ports_linked",{n:t,m:e.ports.length})}</div>
+    </div>`}};j.styles=[O,x`
       .summary {
         display: flex;
         gap: 28px;
@@ -233,41 +245,41 @@ import{i as x,n as h,a as L,e as n,g as k,b as D,r as p,A as d,w as j,s as z,h a
         gap: 22px;
         margin: 10px 0;
       }
-    `];q([h({attribute:!1})],C.prototype,"devices",2);C=q([k("gp-overview")],C);var lt=Object.defineProperty,dt=Object.getOwnPropertyDescriptor,O=(t,e,s,a)=>{for(var i=a>1?void 0:a?dt(e,s):e,r=t.length-1,o;r>=0;r--)(o=t[r])&&(i=(a?o(e,s,i):o(i))||i);return a&&i&&lt(e,s,i),i};const ct=[["lldp","feature.lldp","lldp"],["storm","feature.storm","storm"],["watchdog","feature.watchdog","watchdog"],["ai_auto_extend","feature.ai_auto_extend","ai_auto_extend"]];let m=class extends I{constructor(){super(...arguments),this.devices=[],this.selectedId="",this._confirmReboot=!1,this._warn="",this._warnFor=""}get _device(){return this.devices.find(t=>t.entry_id===this.selectedId)??this.devices[0]}render(){const t=this._device;return n`<div class="grid sections">
+    `];q([h({attribute:!1})],j.prototype,"devices",2);j=q([k("gp-overview")],j);var lt=Object.defineProperty,dt=Object.getOwnPropertyDescriptor,S=(e,t,s,r)=>{for(var a=r>1?void 0:r?dt(t,s):t,i=e.length-1,o;i>=0;i--)(o=e[i])&&(a=(r?o(t,s,a):o(a))||a);return r&&a&&lt(t,s,a),a};const ct=[["lldp","feature.lldp","lldp"],["storm","feature.storm","storm"],["watchdog","feature.watchdog","watchdog"],["ai_auto_extend","feature.ai_auto_extend","ai_auto_extend"]];let b=class extends I{constructor(){super(...arguments),this.devices=[],this.selectedId="",this._confirmReboot=!1,this._warn="",this._warnFor=""}get _device(){return this.devices.find(e=>e.entry_id===this.selectedId)??this.devices[0]}render(){const e=this._device;return n`<div class="grid sections">
       <div class="card">
         <h2>${this.t("settings.appearance")}</h2>
         <div class="label" style="margin-bottom:6px">${this.t("settings.palette")}</div>
-        <div class="schemes">${R.map(e=>this._scheme(e.id,e.name))}</div>
+        <div class="schemes">${R.map(t=>this._scheme(t.id,t.name))}</div>
         <div class="row">
           <span>${this.t("settings.mode")}</span>
           <span class="segment">
-            ${["auto","dark","light"].map(e=>n`<button class="btn ${this.settings.mode===e?"primary":""}" @click=${()=>this.fire("settings-change",{mode:e})}>${this.t(`settings.mode.${e}`)}</button>`)}
+            ${["auto","dark","light"].map(t=>n`<button class="btn ${this.settings.mode===t?"primary":""}" @click=${()=>this.fire("settings-change",{mode:t})}>${this.t(`settings.mode.${t}`)}</button>`)}
           </span>
         </div>
         <div class="row">
           <span>${this.t("settings.language")}</span>
-          <select @change=${e=>this.fire("settings-change",{language:e.target.value})}>
+          <select @change=${t=>this.fire("settings-change",{language:t.target.value})}>
             <option value="auto" ?selected=${this.settings.language==="auto"}>${this.t("settings.language.auto")}</option>
-            ${W.map(e=>n`<option value=${e} ?selected=${this.settings.language===e}>${e.toUpperCase()}</option>`)}
+            ${W.map(t=>n`<option value=${t} ?selected=${this.settings.language===t}>${t.toUpperCase()}</option>`)}
           </select>
         </div>
       </div>
-      ${t?this._features(t):d}
-    </div>`}_scheme(t,e){const s=H(t),a=t==="ha"?["#3b82f6","#ffffff","#9ca3af"]:[s.dark.bg,s.dark.accent,s.dark.magenta,s.dark.ok];return n`<button class="scheme ${this.settings.scheme===t?"active":""}" @click=${()=>this.fire("settings-change",{scheme:t})}>
-      <div class="swatch">${a.map(i=>n`<span style="background:${i}"></span>`)}</div>
-      <span>${e}</span>
-    </button>`}_features(t){const e=(s,a)=>this.write(t.entry_id,{action:s,value:a});return this._warnFor!==t.entry_id&&(this._warnFor=t.entry_id,this._warn=String(t.settings.power_warn??0)),n`<div class="card">
-        <h2>${this.t("settings.features")} · ${t.title}</h2>
+      ${e?this._features(e):d}
+    </div>`}_scheme(e,t){const s=H(e),r=e==="ha"?["#3b82f6","#ffffff","#9ca3af"]:[s.dark.bg,s.dark.accent,s.dark.magenta,s.dark.ok];return n`<button class="scheme ${this.settings.scheme===e?"active":""}" @click=${()=>this.fire("settings-change",{scheme:e})}>
+      <div class="swatch">${r.map(a=>n`<span style="background:${a}"></span>`)}</div>
+      <span>${t}</span>
+    </button>`}_features(e){const t=(s,r)=>this.write(e.entry_id,{action:s,value:r});return this._warnFor!==e.entry_id&&(this._warnFor=e.entry_id,this._warn=String(e.settings.power_warn??0)),n`<div class="card">
+        <h2>${this.t("settings.features")} · ${e.title}</h2>
         ${this.admin?d:n`<p class="note">${this.t("admin.required")}</p>`}
-        ${ct.map(([s,a,i])=>n`<div class="row">
-            <span>${this.t(a)}</span>
-            <gp-toggle .checked=${!!t.settings[s]} ?disabled=${!this.admin} @toggle=${r=>e(i,r.detail)}></gp-toggle>
+        ${ct.map(([s,r,a])=>n`<div class="row">
+            <span>${this.t(r)}</span>
+            <gp-toggle .checked=${!!e.settings[s]} ?disabled=${!this.admin} @toggle=${i=>t(a,i.detail)}></gp-toggle>
           </div>`)}
         <div class="row">
           <span>${this.t("feature.power_warn")}</span>
           <span style="display:flex;gap:8px">
             <input type="number" min="0" max="1000" .value=${this._warn} ?disabled=${!this.admin} @input=${s=>this._warn=s.target.value} />
-            <button class="btn" ?disabled=${!this.admin} @click=${()=>e("power_warn",Number(this._warn))}>${this.t("port.apply")}</button>
+            <button class="btn" ?disabled=${!this.admin} @click=${()=>t("power_warn",Number(this._warn))}>${this.t("port.apply")}</button>
           </span>
         </div>
       </div>
@@ -285,8 +297,8 @@ import{i as x,n as h,a as L,e as n,g as k,b as D,r as p,A as d,w as j,s as z,h a
         .okLabel=${this.t("confirm.ok")}
         .cancelLabel=${this.t("confirm.cancel")}
         @cancel=${()=>this._confirmReboot=!1}
-        @confirm=${()=>{this._confirmReboot=!1,this.write(t.entry_id,{action:"reboot",confirm:!0})}}
-      ></gp-confirm>`}};m.styles=[D,x`
+        @confirm=${()=>{this._confirmReboot=!1,this.write(e.entry_id,{action:"reboot",confirm:!0})}}
+      ></gp-confirm>`}};b.styles=[O,x`
       .sections {
         grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
         align-items: start;
@@ -330,35 +342,35 @@ import{i as x,n as h,a as L,e as n,g as k,b as D,r as p,A as d,w as j,s as z,h a
       input[type="number"] {
         width: 90px;
       }
-    `];O([h({attribute:!1})],m.prototype,"settings",2);O([h({attribute:!1})],m.prototype,"devices",2);O([h()],m.prototype,"selectedId",2);O([p()],m.prototype,"_confirmReboot",2);O([p()],m.prototype,"_warn",2);m=O([k("gp-settings")],m);var pt=Object.defineProperty,ht=Object.getOwnPropertyDescriptor,_=(t,e,s,a)=>{for(var i=a>1?void 0:a?ht(e,s):e,r=t.length-1,o;r>=0;r--)(o=t[r])&&(i=(a?o(e,s,i):o(i))||i);return a&&i&&pt(e,s,i),i};const U="goalake_poe_switch",E=2,A=4094,B=16,vt=32,y=t=>[...t].sort((e,s)=>e-s),w=t=>JSON.stringify([t.enabled,[...t.vlans].sort((e,s)=>e.id-s.id).map(e=>[e.id,y(e.ports)]),y(t.trunks)]),S=t=>JSON.stringify(Object.entries(t).map(([e,s])=>[e,s.trim()]).filter(([,e])=>e).sort(([e],[s])=>e.localeCompare(s))),F=t=>({enabled:t.enabled,vlans:t.vlans.map(e=>({id:e.id,ports:[...e.ports]})),trunks:[...t.trunks],names:{...t.names}});let v=class extends I{constructor(){super(...arguments),this.devices=[],this.selectedId="",this._edit=null,this._newId="",this._problem="",this._done="",this._review=!1,this._busy=!1}get _device(){return this.devices.find(t=>t.entry_id===this.selectedId)??this.devices[0]}willUpdate(t){const e=this._device?.entry_id;t.has("selectedId")&&this._edit&&this._edit.entryId!==e&&this._discard()}render(){if(!this.admin)return n`<div class="card note">${this.t("admin.required")}</div>`;const t=this._device;return t?n`
+    `];S([h({attribute:!1})],b.prototype,"settings",2);S([h({attribute:!1})],b.prototype,"devices",2);S([h()],b.prototype,"selectedId",2);S([c()],b.prototype,"_confirmReboot",2);S([c()],b.prototype,"_warn",2);b=S([k("gp-settings")],b);var pt=Object.defineProperty,ht=Object.getOwnPropertyDescriptor,m=(e,t,s,r)=>{for(var a=r>1?void 0:r?ht(t,s):t,i=e.length-1,o;i>=0;i--)(o=e[i])&&(a=(r?o(t,s,a):o(a))||a);return r&&a&&pt(t,s,a),a};const U="goalake_poe_switch",C=2,A=4094,B=16,vt=32,y=e=>[...e].sort((t,s)=>t-s),w=e=>JSON.stringify([e.enabled,[...e.vlans].sort((t,s)=>t.id-s.id).map(t=>[t.id,y(t.ports)]),y(e.trunks)]),E=e=>JSON.stringify(Object.entries(e).map(([t,s])=>[t,s.trim()]).filter(([,t])=>t).sort(([t],[s])=>t.localeCompare(s))),F=e=>({enabled:e.enabled,vlans:e.vlans.map(t=>({id:t.id,ports:[...t.ports]})),trunks:[...e.trunks],names:{...e.names}});let u=class extends I{constructor(){super(...arguments),this.devices=[],this.selectedId="",this._edit=null,this._newId="",this._problem="",this._done="",this._review=!1,this._busy=!1}get _device(){return this.devices.find(e=>e.entry_id===this.selectedId)??this.devices[0]}willUpdate(e){const t=this._device?.entry_id;e.has("selectedId")&&this._edit&&this._edit.entryId!==t&&this._discard()}render(){if(!this.admin)return n`<div class="card note">${this.t("admin.required")}</div>`;const e=this._device;return e?n`
       ${this.devices.length>1?n`<div class="tabs">
-            ${this.devices.map(e=>n`<button class="tab ${e.entry_id===t.entry_id?"active":""}" @click=${()=>this._choose(e.entry_id)}>${e.title}</button>`)}
+            ${this.devices.map(t=>n`<button class="tab ${t.entry_id===e.entry_id?"active":""}" @click=${()=>this._choose(t.entry_id)}>${t.title}</button>`)}
           </div>`:d}
-      ${t.vlan?this._editor(t,t.vlan):n`<div class="card note">${this.t("vlan.unsupported")}</div>`}
-    `:n`<div class="card note">${this.t("overview.empty")}</div>`}_choose(t){this._discard(),this.fire("select-device",t)}_discard(){this._edit=null,this._problem="",this._done="",this._review=!1,this._newId=""}_change(t,e){const s=this._edit?.base??t.vlan,a=structuredClone(this._edit?.draft??F(s));e(a);const i=w(a)===w(s)&&S(a.names)===S(s.names);this._edit=i?null:{entryId:t.entry_id,base:s,draft:a},this._problem="",this._done=""}_columns(t){return[...t.ports].sort((e,s)=>Number(e.is_poe)-Number(s.is_poe)||e.label.localeCompare(s.label,void 0,{numeric:!0}))}_portName(t){return t.is_poe?this.t("port.title",{port:t.label}):t.label}_editor(t,e){const s=this._edit?.entryId===t.entry_id?this._edit:null,a=s?.draft??F(e),i=!this._busy&&s!==null&&(w(s.base)!==w(e)||s.base.mode!==e.mode),r=e.mode!=="8021q",o=a.enabled&&(!r||s!==null);return n`
+      ${e.vlan?this._editor(e,e.vlan):n`<div class="card note">${this.t("vlan.unsupported")}</div>`}
+    `:n`<div class="card note">${this.t("overview.empty")}</div>`}_choose(e){this._discard(),this.fire("select-device",e)}_discard(){this._edit=null,this._problem="",this._done="",this._review=!1,this._newId=""}_change(e,t){const s=this._edit?.base??e.vlan,r=structuredClone(this._edit?.draft??F(s));t(r);const a=w(r)===w(s)&&E(r.names)===E(s.names);this._edit=a?null:{entryId:e.entry_id,base:s,draft:r},this._problem="",this._done=""}_columns(e){return[...e.ports].sort((t,s)=>Number(t.is_poe)-Number(s.is_poe)||t.label.localeCompare(s.label,void 0,{numeric:!0}))}_portName(e){return e.is_poe?this.t("port.title",{port:e.label}):e.label}_editor(e,t){const s=this._edit?.entryId===e.entry_id?this._edit:null,r=s?.draft??F(t),a=!this._busy&&s!==null&&(w(s.base)!==w(t)||s.base.mode!==t.mode),i=t.mode!=="8021q",o=r.enabled&&(!i||s!==null);return n`
       <div class="card danger-note">
         <h2>${this.t("vlan.warning_title")}</h2>
         <ul>
           ${["vlan.warning_lockout","vlan.warning_management","vlan.warning_isolation","vlan.warning_mode"].map(l=>n`<li>${this.t(l)}</li>`)}
         </ul>
       </div>
-      ${r?n`<div class="card">
-            <h2>${this.t("vlan.foreign_title",{mode:this.t(`vlan.mode.${e.mode}`)})}</h2>
+      ${i?n`<div class="card">
+            <h2>${this.t("vlan.foreign_title",{mode:this.t(`vlan.mode.${t.mode}`)})}</h2>
             <p>${this.t("vlan.foreign_text")}</p>
-            ${s===null?n`<button class="btn" @click=${()=>this._change(t,l=>Object.assign(l,{enabled:!0,vlans:[],trunks:[]}))}>${this.t("vlan.foreign_replace")}</button>`:d}
+            ${s===null?n`<button class="btn" @click=${()=>this._change(e,l=>Object.assign(l,{enabled:!0,vlans:[],trunks:[]}))}>${this.t("vlan.foreign_replace")}</button>`:d}
           </div>`:n`<div class="card">
             <div class="row">
               <span>${this.t("vlan.enable")}</span>
-              <gp-toggle .checked=${a.enabled} ?disabled=${this._busy} @toggle=${l=>this._change(t,c=>c.enabled=l.detail)}></gp-toggle>
+              <gp-toggle .checked=${r.enabled} ?disabled=${this._busy} @toggle=${l=>this._change(e,p=>p.enabled=l.detail)}></gp-toggle>
             </div>
           </div>`}
-      ${o?this._table(t,a):d}
-      ${i?n`<div class="card problem" role="alert">${this.t("vlan.error.stale")}</div>`:d}
+      ${o?this._table(e,r):d}
+      ${a?n`<div class="card problem" role="alert">${this.t("vlan.error.stale")}</div>`:d}
       ${this._problem?n`<div class="card problem" role="alert">${this._problem}</div>`:d}
       ${this._done?n`<div class="card done" role="status">${this._done}</div>`:d}
       ${s?n`<div class="actions">
             <button class="btn" ?disabled=${this._busy} @click=${()=>this._discard()}>${this.t("vlan.discard")}</button>
-            <button class="btn primary" ?disabled=${this._busy||i} @click=${()=>this._check(t)}>
+            <button class="btn primary" ?disabled=${this._busy||a} @click=${()=>this._check(e)}>
               ${this._busy?this.t("vlan.writing"):this.t("vlan.apply")}
             </button>
           </div>`:d}
@@ -366,32 +378,32 @@ import{i as x,n as h,a as L,e as n,g as k,b as D,r as p,A as d,w as j,s as z,h a
         ?open=${this._review}
         .heading=${this.t("vlan.confirm_title")}
         .message=${this.t("vlan.confirm_text")}
-        .lines=${s?this._summary(t,s.base,s.draft):[]}
+        .lines=${s?this._summary(e,s.base,s.draft):[]}
         .okLabel=${this.t("confirm.ok")}
         .cancelLabel=${this.t("confirm.cancel")}
         @cancel=${()=>this._review=!1}
         @confirm=${()=>{this._review=!1,this._save()}}
       ></gp-confirm>
-    `}_table(t,e){const s=this._columns(t),a=r=>e.trunks.includes(r.index),i=r=>!e.vlans.some(o=>o.ports.includes(r.index));return n`<div class="card">
+    `}_table(e,t){const s=this._columns(e),r=i=>t.trunks.includes(i.index),a=i=>!t.vlans.some(o=>o.ports.includes(i.index));return n`<div class="card">
       <h2>${this.t("vlan.table")}</h2>
       <div class="scroll">
         <table>
           <thead>
             <tr>
               <th class="first">VLAN</th>
-              ${s.map(r=>n`<th class=${r.is_poe?"":"uplink"} title=${this._portName(r)}>${r.label}</th>`)}
+              ${s.map(i=>n`<th class=${i.is_poe?"":"uplink"} title=${this._portName(i)}>${i.label}</th>`)}
               <th></th>
             </tr>
             <tr>
               <th class="first">${this.t("vlan.port_type")}</th>
-              ${s.map(r=>n`<td class=${r.is_poe?"":"uplink"}>
+              ${s.map(i=>n`<td class=${i.is_poe?"":"uplink"}>
                   <select
-                    aria-label=${`${this.t("vlan.port_type")} ${this._portName(r)}`}
+                    aria-label=${`${this.t("vlan.port_type")} ${this._portName(i)}`}
                     ?disabled=${this._busy}
-                    @change=${o=>this._setTrunk(t,r,o.target.value==="trunk")}
+                    @change=${o=>this._setTrunk(e,i,o.target.value==="trunk")}
                   >
-                    <option value="access" .selected=${!a(r)}>Access</option>
-                    <option value="trunk" .selected=${a(r)}>Trunk</option>
+                    <option value="access" .selected=${!r(i)}>Access</option>
+                    <option value="trunk" .selected=${r(i)}>Trunk</option>
                   </select>
                 </td>`)}
               <th></th>
@@ -399,26 +411,26 @@ import{i as x,n as h,a as L,e as n,g as k,b as D,r as p,A as d,w as j,s as z,h a
           </thead>
           <tbody>
             <tr>
-              <td class="first"><span class="id">1</span>${this._name(t,e,1)}</td>
-              ${s.map(r=>n`<td class=${r.is_poe?"":"uplink"}>
-                  <input type="checkbox" disabled .checked=${i(r)} aria-label=${`VLAN 1 ${this._portName(r)}`} />
+              <td class="first"><span class="id">1</span>${this._name(e,t,1)}</td>
+              ${s.map(i=>n`<td class=${i.is_poe?"":"uplink"}>
+                  <input type="checkbox" disabled .checked=${a(i)} aria-label=${`VLAN 1 ${this._portName(i)}`} />
                 </td>`)}
               <td></td>
             </tr>
-            ${[...e.vlans].sort((r,o)=>r.id-o.id).map(r=>n`<tr>
-                  <td class="first"><span class="id">${r.id}</span>${this._name(t,e,r.id)}</td>
-                  ${s.map(o=>{const l=a(o),c=!o.is_poe&&!r.ports.includes(o.index);return n`<td class=${o.is_poe?"":"uplink"}>
+            ${[...t.vlans].sort((i,o)=>i.id-o.id).map(i=>n`<tr>
+                  <td class="first"><span class="id">${i.id}</span>${this._name(e,t,i.id)}</td>
+                  ${s.map(o=>{const l=r(o),p=!o.is_poe&&!i.ports.includes(o.index);return n`<td class=${o.is_poe?"":"uplink"}>
                       <input
                         type="checkbox"
-                        .checked=${l||r.ports.includes(o.index)}
-                        ?disabled=${this._busy||c||l}
-                        title=${l?this.t("vlan.trunk_carries"):c?this.t("vlan.uplink_locked"):""}
-                        aria-label=${`VLAN ${r.id} ${this._portName(o)}`}
-                        @change=${f=>this._setMember(t,r.id,o,f.target.checked)}
+                        .checked=${l||i.ports.includes(o.index)}
+                        ?disabled=${this._busy||p||l}
+                        title=${l?this.t("vlan.trunk_carries"):p?this.t("vlan.uplink_locked"):""}
+                        aria-label=${`VLAN ${i.id} ${this._portName(o)}`}
+                        @change=${f=>this._setMember(e,i.id,o,f.target.checked)}
                       />
                     </td>`})}
                   <td>
-                    <button class="btn remove" ?disabled=${this._busy} @click=${()=>this._remove(t,r.id)}>${this.t("vlan.remove")}</button>
+                    <button class="btn remove" ?disabled=${this._busy} @click=${()=>this._remove(e,i.id)}>${this.t("vlan.remove")}</button>
                   </td>
                 </tr>`)}
           </tbody>
@@ -427,27 +439,27 @@ import{i as x,n as h,a as L,e as n,g as k,b as D,r as p,A as d,w as j,s as z,h a
       <div class="add">
         <input
           type="number"
-          min=${E}
+          min=${C}
           max=${A}
-          placeholder="${E}–${A}"
+          placeholder="${C}–${A}"
           aria-label=${this.t("vlan.new_id")}
           .value=${this._newId}
-          @input=${r=>this._newId=r.target.value}
-          @keydown=${r=>r.key==="Enter"&&this._add(t,e)}
+          @input=${i=>this._newId=i.target.value}
+          @keydown=${i=>i.key==="Enter"&&this._add(e,t)}
         />
-        <button class="btn" ?disabled=${this._busy||e.vlans.length>=B} @click=${()=>this._add(t,e)}>${this.t("vlan.add")}</button>
+        <button class="btn" ?disabled=${this._busy||t.vlans.length>=B} @click=${()=>this._add(e,t)}>${this.t("vlan.add")}</button>
       </div>
       <p class="note">${this.t("vlan.hint_types")}</p>
       <p class="note">${this.t("vlan.hint_vlan1")}</p>
-    </div>`}_name(t,e,s){return n`<input
+    </div>`}_name(e,t,s){return n`<input
       class="name"
       maxlength=${vt}
       placeholder=${this.t("vlan.name")}
       aria-label=${`${this.t("vlan.name")} VLAN ${s}`}
       ?disabled=${this._busy}
-      .value=${e.names[String(s)]??""}
-      @input=${a=>this._change(t,i=>i.names[String(s)]=a.target.value)}
-    />`}_setTrunk(t,e,s){this._change(t,a=>{a.trunks=a.trunks.filter(i=>i!==e.index),s&&a.trunks.push(e.index);for(const i of a.vlans)i.ports=i.ports.filter(r=>r!==e.index)})}_setMember(t,e,s,a){this._change(t,i=>{for(const r of i.vlans)(r.id===e||a)&&(r.ports=r.ports.filter(o=>o!==s.index)),r.id===e&&a&&r.ports.push(s.index)})}_add(t,e){const s=Number(this._newId);!Number.isInteger(s)||s<E||s>A?this._problem=this.t("vlan.error.invalid_id"):e.vlans.some(a=>a.id===s)?this._problem=this.t("vlan.error.duplicate_id"):e.vlans.length>=B?this._problem=this.t("vlan.error.too_many_vlans"):(this._change(t,a=>a.vlans.push({id:s,ports:[]})),this._newId="")}_remove(t,e){this._change(t,s=>{s.vlans=s.vlans.filter(a=>a.id!==e),delete s.names[String(e)]})}_summary(t,e,s){const a=this._columns(t),i=l=>a.filter(c=>l.includes(c.index)).map(c=>c.label).join(", ")||"–",r=[];e.mode!=="8021q"&&r.push(this.t("vlan.sum.replace",{mode:this.t(`vlan.mode.${e.mode}`)}));const o=e.mode==="8021q"?e:{enabled:!1,vlans:[],trunks:[]};o.enabled!==s.enabled&&r.push(this.t(s.enabled?"vlan.sum.on":"vlan.sum.off"));for(const l of s.vlans){const c=o.vlans.find(f=>f.id===l.id);c?y(c.ports).join()!==y(l.ports).join()&&r.push(this.t("vlan.sum.changed",{id:l.id,before:i(c.ports),after:i(l.ports)})):r.push(this.t("vlan.sum.added",{id:l.id,ports:i(l.ports)}))}for(const l of o.vlans)s.vlans.some(c=>c.id===l.id)||r.push(this.t("vlan.sum.removed",{id:l.id}));return y(o.trunks).join()!==y(s.trunks).join()&&r.push(this.t("vlan.sum.trunks",{before:i(o.trunks),after:i(s.trunks)})),r}_deviceChanges(t,e){return w(t)!==w(e)}_check(t){const e=this._edit;if(!(!e||e.entryId!==t.entry_id)){if(!this._deviceChanges(e.base,e.draft)){this._save();return}e.draft.enabled&&e.draft.vlans.length&&!e.draft.trunks.length?this._problem=this.t("vlan.error.no_trunk"):this._review=!0}}async _save(){const t=this._edit;if(!t||this._busy)return;const{entryId:e,base:s,draft:a}=t,i=this._deviceChanges(s,a);this._busy=!0,this._problem="";try{if(i){const r={enabled:a.enabled,vlans:a.vlans,trunks:a.trunks};await this.hass.callWS({type:`${U}/vlan/write`,entry_id:e,config:r,base:s,confirm:!0}),this._edit={entryId:e,draft:a,base:{...s,...r,mode:"8021q"}}}S(a.names)!==S(s.names)&&await this.hass.callWS({type:`${U}/vlan/names`,entry_id:e,names:a.names}),this._edit=null,this._done=this.t(i?"vlan.done":"vlan.done_names")}catch(r){const{code:o,message:l}=r??{},c=`vlan.error.${o}`,f=this.t(c);this._problem=f===c?this.t("error.write",{message:l??String(r)}):f}finally{this._busy=!1}}};v.styles=[D,x`
+      .value=${t.names[String(s)]??""}
+      @input=${r=>this._change(e,a=>a.names[String(s)]=r.target.value)}
+    />`}_setTrunk(e,t,s){this._change(e,r=>{r.trunks=r.trunks.filter(a=>a!==t.index),s&&r.trunks.push(t.index);for(const a of r.vlans)a.ports=a.ports.filter(i=>i!==t.index)})}_setMember(e,t,s,r){this._change(e,a=>{for(const i of a.vlans)(i.id===t||r)&&(i.ports=i.ports.filter(o=>o!==s.index)),i.id===t&&r&&i.ports.push(s.index)})}_add(e,t){const s=Number(this._newId);!Number.isInteger(s)||s<C||s>A?this._problem=this.t("vlan.error.invalid_id"):t.vlans.some(r=>r.id===s)?this._problem=this.t("vlan.error.duplicate_id"):t.vlans.length>=B?this._problem=this.t("vlan.error.too_many_vlans"):(this._change(e,r=>r.vlans.push({id:s,ports:[]})),this._newId="")}_remove(e,t){this._change(e,s=>{s.vlans=s.vlans.filter(r=>r.id!==t),delete s.names[String(t)]})}_summary(e,t,s){const r=this._columns(e),a=l=>r.filter(p=>l.includes(p.index)).map(p=>p.label).join(", ")||"–",i=[];t.mode!=="8021q"&&i.push(this.t("vlan.sum.replace",{mode:this.t(`vlan.mode.${t.mode}`)}));const o=t.mode==="8021q"?t:{enabled:!1,vlans:[],trunks:[]};o.enabled!==s.enabled&&i.push(this.t(s.enabled?"vlan.sum.on":"vlan.sum.off"));for(const l of s.vlans){const p=o.vlans.find(f=>f.id===l.id);p?y(p.ports).join()!==y(l.ports).join()&&i.push(this.t("vlan.sum.changed",{id:l.id,before:a(p.ports),after:a(l.ports)})):i.push(this.t("vlan.sum.added",{id:l.id,ports:a(l.ports)}))}for(const l of o.vlans)s.vlans.some(p=>p.id===l.id)||i.push(this.t("vlan.sum.removed",{id:l.id}));return y(o.trunks).join()!==y(s.trunks).join()&&i.push(this.t("vlan.sum.trunks",{before:a(o.trunks),after:a(s.trunks)})),i}_deviceChanges(e,t){return w(e)!==w(t)}_check(e){const t=this._edit;if(!(!t||t.entryId!==e.entry_id)){if(!this._deviceChanges(t.base,t.draft)){this._save();return}t.draft.enabled&&t.draft.vlans.length&&!t.draft.trunks.length?this._problem=this.t("vlan.error.no_trunk"):this._review=!0}}async _save(){const e=this._edit;if(!e||this._busy)return;const{entryId:t,base:s,draft:r}=e,a=this._deviceChanges(s,r);this._busy=!0,this._problem="";try{if(a){const i={enabled:r.enabled,vlans:r.vlans,trunks:r.trunks};await this.hass.callWS({type:`${U}/vlan/write`,entry_id:t,config:i,base:s,confirm:!0}),this._edit={entryId:t,draft:r,base:{...s,...i,mode:"8021q"}}}E(r.names)!==E(s.names)&&await this.hass.callWS({type:`${U}/vlan/names`,entry_id:t,names:r.names}),this._edit=null,this._done=this.t(a?"vlan.done":"vlan.done_names")}catch(i){const{code:o,message:l}=i??{},p=`vlan.error.${o}`,f=this.t(p);this._problem=f===p?this.t("error.write",{message:l??String(i)}):f}finally{this._busy=!1}}};u.styles=[O,x`
       .tabs {
         display: flex;
         gap: 8px;
@@ -568,11 +580,11 @@ import{i as x,n as h,a as L,e as n,g as k,b as D,r as p,A as d,w as j,s as z,h a
       .add input {
         width: 120px;
       }
-    `];_([h({attribute:!1})],v.prototype,"hass",2);_([h({attribute:!1})],v.prototype,"devices",2);_([h()],v.prototype,"selectedId",2);_([p()],v.prototype,"_edit",2);_([p()],v.prototype,"_newId",2);_([p()],v.prototype,"_problem",2);_([p()],v.prototype,"_done",2);_([p()],v.prototype,"_review",2);_([p()],v.prototype,"_busy",2);v=_([k("gp-vlan")],v);var ut=Object.defineProperty,_t=Object.getOwnPropertyDescriptor,b=(t,e,s,a)=>{for(var i=a>1?void 0:a?_t(e,s):e,r=t.length-1,o;r>=0;r--)(o=t[r])&&(i=(a?o(e,s,i):o(i))||i);return a&&i&&ut(e,s,i),i};const N="goalake_poe_switch",G={scheme:J,mode:"auto",language:"auto",device:""};let u=class extends L{constructor(){super(...arguments),this.narrow=!1,this._devices=[],this._view="overview",this._settings={...G},this._catalogue={},this._error="",this._started=!1,this._t=(t,e)=>K(this._catalogue,t,e)}willUpdate(t){t.has("hass")&&this.hass&&!this._started&&(this._started=!0,this._start()),(t.has("hass")||t.has("_settings"))&&this._loadLanguage()}updated(){const t=this._settings,e=t.mode==="light"||t.mode==="auto"&&this.hass?.themes?.darkMode===!1;this.toggleAttribute("light",!Q(t.scheme)&&e),Y(this,t.scheme,e)}disconnectedCallback(){super.disconnectedCallback(),this._unsub?.(),this._unsub=void 0,this._started=!1}async _start(){try{const t=await this.hass.callWS({type:`${N}/settings/get`});this._settings={...G,...t},this._unsub=await this.hass.connection.subscribeMessage(e=>{this._devices=e.devices},{type:`${N}/subscribe`})}catch(t){this._showError(this._t("error.load",{message:this._message(t)}))}}async _loadLanguage(){const t=this._settings.language==="auto"?this.hass?.language??"en":this._settings.language;this._catalogue=await Z(t)}_message(t){return t&&typeof t=="object"&&"message"in t?String(t.message):String(t)}_showError(t){this._error=t,window.clearTimeout(this._errorTimer),this._errorTimer=window.setTimeout(()=>this._error="",9e3)}_change(t){this._settings={...this._settings,...t},window.clearTimeout(this._saveTimer),this._saveTimer=window.setTimeout(()=>{this.hass.callWS({type:`${N}/settings/set`,settings:this._settings}).catch(()=>{})},400)}async _write(t,e){try{await this.hass.callWS({type:`${N}/write`,entry_id:t,...e})}catch(s){this._showError(this._t("error.write",{message:this._message(s)}))}}get _selectedId(){const t=this._settings.device;return this._devices.some(e=>e.entry_id===t)?t:this._devices[0]?.entry_id??""}render(){const t=!!this.hass?.user?.is_admin,e=[["overview","nav.overview"],["device","nav.device"],...t?[["vlan","nav.vlan"]]:[],["settings","nav.settings"]];return n`
+    `];m([h({attribute:!1})],u.prototype,"hass",2);m([h({attribute:!1})],u.prototype,"devices",2);m([h()],u.prototype,"selectedId",2);m([c()],u.prototype,"_edit",2);m([c()],u.prototype,"_newId",2);m([c()],u.prototype,"_problem",2);m([c()],u.prototype,"_done",2);m([c()],u.prototype,"_review",2);m([c()],u.prototype,"_busy",2);u=m([k("gp-vlan")],u);var ut=Object.defineProperty,_t=Object.getOwnPropertyDescriptor,$=(e,t,s,r)=>{for(var a=r>1?void 0:r?_t(t,s):t,i=e.length-1,o;i>=0;i--)(o=e[i])&&(a=(r?o(t,s,a):o(a))||a);return r&&a&&ut(t,s,a),a};const D="goalake_poe_switch",G={scheme:X,mode:"auto",language:"auto",device:""};let _=class extends L{constructor(){super(...arguments),this.narrow=!1,this._devices=[],this._view="overview",this._settings={...G},this._catalogue={},this._error="",this._started=!1,this._t=(e,t)=>J(this._catalogue,e,t)}willUpdate(e){e.has("hass")&&this.hass&&!this._started&&(this._started=!0,this._start()),(e.has("hass")||e.has("_settings"))&&this._loadLanguage()}updated(){const e=this._settings,t=e.mode==="light"||e.mode==="auto"&&this.hass?.themes?.darkMode===!1;this.toggleAttribute("light",!Q(e.scheme)&&t),Y(this,e.scheme,t)}disconnectedCallback(){super.disconnectedCallback(),this._unsub?.(),this._unsub=void 0,this._started=!1}async _start(){try{const e=await this.hass.callWS({type:`${D}/settings/get`});this._settings={...G,...e},this._unsub=await this.hass.connection.subscribeMessage(t=>{this._devices=t.devices},{type:`${D}/subscribe`})}catch(e){this._showError(this._t("error.load",{message:this._message(e)}))}}async _loadLanguage(){const e=this._settings.language==="auto"?this.hass?.language??"en":this._settings.language;this._catalogue=await Z(e)}_message(e){return e&&typeof e=="object"&&"message"in e?String(e.message):String(e)}_showError(e){this._error=e,window.clearTimeout(this._errorTimer),this._errorTimer=window.setTimeout(()=>this._error="",9e3)}_change(e){this._settings={...this._settings,...e},window.clearTimeout(this._saveTimer),this._saveTimer=window.setTimeout(()=>{this.hass.callWS({type:`${D}/settings/set`,settings:this._settings}).catch(()=>{})},400)}async _write(e,t){try{await this.hass.callWS({type:`${D}/write`,entry_id:e,...t})}catch(s){this._showError(this._t("error.write",{message:this._message(s)}))}}get _selectedId(){const e=this._settings.device;return this._devices.some(t=>t.entry_id===e)?e:this._devices[0]?.entry_id??""}render(){const e=!!this.hass?.user?.is_admin,t=[["overview","nav.overview"],["device","nav.device"],...e?[["vlan","nav.vlan"]]:[],["settings","nav.settings"]];return n`
       <header>
         ${this.narrow?n`<button class="menu" aria-label="menu" @click=${()=>this.dispatchEvent(new CustomEvent("hass-toggle-menu",{bubbles:!0,composed:!0}))}>☰</button>`:d}
         <span class="brand">${this._t("app.title")}</span>
-        <nav>${e.map(([s,a])=>n`<button class=${this._view===s?"active":""} @click=${()=>this._view=s}>${this._t(a)}</button>`)}</nav>
+        <nav>${t.map(([s,r])=>n`<button class=${this._view===s?"active":""} @click=${()=>this._view=s}>${this._t(r)}</button>`)}</nav>
       </header>
       <main
         @write=${s=>void this._write(s.detail.entry_id,s.detail.request)}
@@ -582,11 +594,11 @@ import{i as x,n as h,a as L,e as n,g as k,b as D,r as p,A as d,w as j,s as z,h a
       >
         ${this._error?n`<div class="error" role="alert">${this._error}</div>`:d}
         ${this._view==="overview"?n`<gp-overview .t=${this._t} .devices=${this._devices}></gp-overview>`:d}
-        ${this._view==="device"?n`<gp-device .t=${this._t} .admin=${t} .devices=${this._devices} .selectedId=${this._selectedId}></gp-device>`:d}
-        ${this._view==="vlan"?n`<gp-vlan .t=${this._t} .admin=${t} .hass=${this.hass} .devices=${this._devices} .selectedId=${this._selectedId}></gp-vlan>`:d}
-        ${this._view==="settings"?n`<gp-settings .t=${this._t} .admin=${t} .settings=${this._settings} .devices=${this._devices} .selectedId=${this._selectedId}></gp-settings>`:d}
+        ${this._view==="device"?n`<gp-device .t=${this._t} .admin=${e} .hass=${this.hass} .devices=${this._devices} .selectedId=${this._selectedId}></gp-device>`:d}
+        ${this._view==="vlan"?n`<gp-vlan .t=${this._t} .admin=${e} .hass=${this.hass} .devices=${this._devices} .selectedId=${this._selectedId}></gp-vlan>`:d}
+        ${this._view==="settings"?n`<gp-settings .t=${this._t} .admin=${e} .settings=${this._settings} .devices=${this._devices} .selectedId=${this._selectedId}></gp-settings>`:d}
       </main>
-    `}};u.styles=[X,D,x`
+    `}};_.styles=[K,O,x`
       :host {
         background: var(--gp-bg);
         min-height: 100vh;
@@ -644,4 +656,4 @@ import{i as x,n as h,a as L,e as n,g as k,b as D,r as p,A as d,w as j,s as z,h a
         padding: 10px 14px;
         margin-bottom: 12px;
       }
-    `];b([h({attribute:!1})],u.prototype,"hass",2);b([h({type:Boolean})],u.prototype,"narrow",2);b([p()],u.prototype,"_devices",2);b([p()],u.prototype,"_view",2);b([p()],u.prototype,"_settings",2);b([p()],u.prototype,"_catalogue",2);b([p()],u.prototype,"_error",2);u=b([k("goalake-poe-switch-panel")],u);
+    `];$([h({attribute:!1})],_.prototype,"hass",2);$([h({type:Boolean})],_.prototype,"narrow",2);$([c()],_.prototype,"_devices",2);$([c()],_.prototype,"_view",2);$([c()],_.prototype,"_settings",2);$([c()],_.prototype,"_catalogue",2);$([c()],_.prototype,"_error",2);_=$([k("goalake-poe-switch-panel")],_);
