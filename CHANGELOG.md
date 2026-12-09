@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Support file: *Download diagnostics* now includes the model, firmware, port layout and the raw reply of the switch (without password, addresses, serial number, port and VLAN names), and the repository has an issue form for problems and other switch models. This makes it easy to add support for further models.
 - GPS316V-1CDA: port numbering and uplink names (LAN1, LAN2, SFP) now match the printed labels. Other models are unchanged.
 - HACS installs the release archive (`goalake_poe_switch.zip`) instead of the source tarball, so downloads show up in the release statistics.
 - Custom port names (also for LAN1, LAN2, SFP): set by administrators in the dashboard, stored in the config entry options of the switch. The Lovelace card shows them

@@ -1,0 +1,44 @@
+name: Problem or other switch model
+description: Wrong port numbers, something does not work, or you use a model that is not listed as tested.
+labels: []
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **The easiest way to help: attach the support file.**
+
+        1. In Home Assistant open **Settings → Devices & services → Goalake Amitres PoE Switch**.
+        2. Click the three dots next to your switch and choose **Download diagnostics**.
+        3. Drag the downloaded `.json` file into the field below.
+
+        The file contains no password, IP address, MAC address or serial number, and your port names are not included.
+  - type: input
+    id: model
+    attributes:
+      label: Switch model
+      description: As printed on the device, e.g. GPS316V-1CDA.
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: What is wrong, or what would you like?
+      description: For example "port 1 is shown as port 16".
+    validations:
+      required: true
+  - type: textarea
+    id: diagnostics
+    attributes:
+      label: Support file
+      description: Drag the downloaded diagnostics `.json` file here.
+    validations:
+      required: true
+  - type: textarea
+    id: ports
+    attributes:
+      label: Optional, only if the port numbers are wrong
+      description: |
+        Plug a device into physical port 1, wait a few seconds, download the diagnostics again and attach that file too.
+        Then do the same with the last PoE port. This shows which port is which.
+        If you like, you can also copy the lines starting with `portIndex`, `lan2list` and `lan2listName` from the
+        page source of the switch's web interface.
