@@ -96,12 +96,16 @@ The **VLAN** view of the panel is visible to administrators only.
 ![Card](docs/images/card-light.png)
 
 Add *PoE Switch* from the card picker. The editor lets you choose the switch, a title, the ports to show, whether PoE may be switched from
-the card (administrators only) and a colour scheme (default: follows your theme).
+the card (administrators only), whether the port names are shown and a colour scheme (default: follows your theme).
+
+Port names (e.g. *Kitchen access point*) are set by administrators in the dashboard, on the port's detail page. They are stored in Home Assistant and
+shown in the dashboard; on the card they appear only if *Show port names* is switched on.
 
 ```yaml
 type: custom:goalake-poe-switch-card
 entry_id: <config entry id, set by the editor>
 interactive: true
+show_names: true
 ports: ["1", "2", "3"]
 scheme: cockpit
 ```

@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Custom port names (also for LAN1, LAN2, SFP): set by administrators in the dashboard, stored in the config entry options of the switch. The Lovelace card shows them
+  under the port label when *Show port names* is switched on in the card editor (off by default).
+
 ## 1.1.0
 
 - 802.1Q VLAN editor in the dashboard panel, for administrators: up to 16 VLANs, port type access (untagged) or trunk (tagged),

@@ -2,7 +2,7 @@ import { css, html, nothing } from "lit";
 import { property, state } from "lit/decorators.js";
 import { customElement } from "../define";
 import { rate, speed, watts } from "../format";
-import type { DeviceInfo, PortInfo } from "../types";
+import type { DeviceInfo, Hass, PortInfo } from "../types";
 import { baseStyles } from "../styles";
 import "../components/gp-confirm";
 import "../components/gp-port-grid";
@@ -18,13 +18,17 @@ interface Pending {
 
 @customElement("gp-device")
 export class GpDevice extends ViewBase {
+  @property({ attribute: false }) hass!: Hass;
   @property({ attribute: false }) devices: DeviceInfo[] = [];
   @property() selectedId = "";
   @state() private _port: number | null = null;
   @state() private _pending: Pending | null = null;
   @state() private _limitUp = "";
   @state() private _limitDown = "";
+  @state() private _name = "";
+  @state() private _nameError = "";
   private _limitPort: number | null = null;
+  private _namePort: string | null = null;
 
   static styles = [
     baseStyles,
@@ -70,6 +74,10 @@ export class GpDevice extends ViewBase {
       .limit input {
         width: 90px;
       }
+      .limit input[type="text"] {
+        width: 220px;
+        max-width: 100%;
+      }
     `,
   ];
 
@@ -97,7 +105,7 @@ export class GpDevice extends ViewBase {
         ${this._stat("stat.cloud", d.cloud_status === null ? "–" : this.t(d.cloud_status ? "stat.cloud_on" : "stat.cloud_off"))}
       </div>
       <div class="card">
-        <gp-port-grid .ports=${d.ports} .selected=${this._port} @port-select=${(e: CustomEvent<number>) => (this._port = e.detail)}></gp-port-grid>
+        <gp-port-grid show-names .ports=${d.ports} .selected=${this._port} @port-select=${(e: CustomEvent<number>) => (this._port = e.detail)}></gp-port-grid>
       </div>
       <div class="card detail">${port ? this._portDetail(d, port) : html`<span class="note">${this.t("port.hint")}</span>`}</div>
       <gp-confirm
@@ -135,8 +143,25 @@ export class GpDevice extends ViewBase {
       this._limitUp = String(p.limit_up_mbps ?? 0);
       this._limitDown = String(p.limit_down_mbps ?? 0);
     }
+    // same for the name: keep the text while typing, and take over a name saved elsewhere
+    const nameKey = `${d.entry_id}:${p.index}:${p.name ?? ""}`;
+    if (this._namePort !== nameKey) {
+      this._namePort = nameKey;
+      this._name = p.name ?? "";
+      this._nameError = "";
+    }
     return html`
-      <h2>${this.t("port.title", { port: p.label })}</h2>
+      <h2>${this.t("port.title", { port: p.label })}${p.name ? html` – ${p.name}` : nothing}</h2>
+      ${this.admin
+        ? html`<div class="row">
+              <span>${this.t("port.name")}</span>
+              <span class="limit">
+                <input type="text" maxlength="40" .value=${this._name} @input=${(e: Event) => (this._name = (e.target as HTMLInputElement).value)} />
+                <button class="btn" @click=${() => void this._saveName(d, p)}>${this.t("port.save_name")}</button>
+              </span>
+            </div>
+            ${this._nameError ? html`<p class="note" role="alert">${this._nameError}</p>` : html`<p class="note">${this.t("port.name_hint")}</p>`}`
+        : nothing}
       <div class="metrics">
         <div><div class="label">${this.t("port.link")}</div><div class="value">${p.connected ? speed(p.speed_mbps) : this.t("port.no_link")}</div></div>
         ${p.is_poe ? html`<div><div class="label">${this.t("port.power")}</div><div class="value">${watts(p.power_w)}</div></div>` : nothing}
@@ -203,6 +228,22 @@ export class GpDevice extends ViewBase {
           `
         : nothing}
     `;
+  }
+
+  /** Store the name of one port; the names of all other ports are sent along unchanged. */
+  private async _saveName(d: DeviceInfo, p: PortInfo): Promise<void> {
+    const names: Record<string, string> = {};
+    for (const x of d.ports) if (x.name) names[String(x.index)] = x.name;
+    const name = this._name.trim();
+    if (name) names[String(p.index)] = name;
+    else delete names[String(p.index)];
+    try {
+      this._nameError = "";
+      await this.hass.callWS({ type: "goalake_poe_switch/port/names", entry_id: d.entry_id, names });
+    } catch (err) {
+      const { message } = (err ?? {}) as { message?: string };
+      this._nameError = this.t("error.write", { message: message ?? String(err) });
+    }
   }
 
   private _ask(message: string, run: () => void): void {

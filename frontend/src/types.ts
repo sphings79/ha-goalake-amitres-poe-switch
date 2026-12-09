@@ -3,6 +3,8 @@
 export interface PortInfo {
   index: number;
   label: string;
+  /** Custom name set by an administrator, or null. Plain text. */
+  name: string | null;
   is_poe: boolean;
   connected: boolean;
   speed_mbps: number;

@@ -10,6 +10,8 @@ export class GpPortGrid extends LitElement {
   @property({ attribute: false }) ports: PortInfo[] = [];
   @property({ type: Number }) selected: number | null = null;
   @property({ type: Boolean }) compact = false;
+  /** Show the custom name of a port under its label (always as plain text). */
+  @property({ type: Boolean, attribute: "show-names", reflect: true }) showNames = false;
   @property({ type: Boolean, reflect: true }) readonly = false;
 
   static styles = css`
@@ -109,6 +111,19 @@ export class GpPortGrid extends LitElement {
       color: var(--gp-dim, #5d7d92);
       min-height: 13px;
     }
+    :host([show-names]) button.port {
+      min-width: 76px;
+      max-width: 96px;
+    }
+    .name {
+      font-size: 10px;
+      color: var(--gp-fg, #dff2f6);
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    :host([compact]) .name,
     :host([compact]) .num,
     :host([compact]) .sub {
       display: none;
@@ -134,7 +149,7 @@ export class GpPortGrid extends LitElement {
         (p, i) => html`${i === firstUplink && i > 0 ? html`<span class="gap"></span>` : ""}
           <button
             class="port ${p.connected ? "linked" : ""} ${p.is_poe && p.power_w ? "poe-on" : ""} ${p.is_poe && p.poe_enabled === false ? "poe-off" : ""} ${this.selected === p.index ? "selected" : ""}"
-            title="${p.label}"
+            title="${p.name ? `${p.label} – ${p.name}` : p.label}"
             @click=${() => !this.readonly && this.dispatchEvent(new CustomEvent("port-select", { detail: p.index }))}
           >
             <svg class="jack" viewBox="0 0 44 38" aria-hidden="true">
@@ -142,6 +157,7 @@ export class GpPortGrid extends LitElement {
               <path class="pins" d="M13 5V11M17 5V11M21 5V11M25 5V11M29 5V11M33 5V11" />
             </svg>
             <span class="num">${p.label}</span>
+            ${this.showNames && p.name ? html`<span class="name">${p.name}</span>` : ""}
             <span class="sub">${p.is_poe ? (p.power_w ? watts(p.power_w) : "") : p.connected ? `${p.speed_mbps}M` : ""}</span>
           </button>`,
       )}

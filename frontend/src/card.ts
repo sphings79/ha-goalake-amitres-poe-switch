@@ -21,6 +21,8 @@ export interface CardConfig {
   /** Printed port labels to show; all ports when absent. */
   ports?: string[];
   interactive?: boolean;
+  /** Show the custom port names under the port labels. */
+  show_names?: boolean;
   /** Palette id; "ha" (default) follows the Home Assistant theme. */
   scheme?: string;
 }
@@ -166,7 +168,7 @@ export class GoalakePoeSwitchCard extends LitElement {
         <div><div class="label">${this._t("stat.power")}</div><div class="value">${watts(d.total_power_w)}</div></div>
         <div><div class="label">${this._t("stat.temperature")}</div><div class="value">${d.temperature_c === null ? "–" : `${d.temperature_c.toFixed(1)} °C`}</div></div>
       </div>
-      <gp-port-grid .ports=${shown} ?readonly=${!canWrite} @port-select=${(e: CustomEvent<number>) => this._portClicked(e.detail, d)}></gp-port-grid>
+      <gp-port-grid .ports=${shown} ?show-names=${Boolean(this._config.show_names)} ?readonly=${!canWrite} @port-select=${(e: CustomEvent<number>) => this._portClicked(e.detail, d)}></gp-port-grid>
       ${this._error ? html`<div class="error" role="alert">${this._error}</div>` : nothing}
       <gp-confirm
         ?open=${this._confirm !== null}
@@ -292,6 +294,9 @@ export class GoalakePoeSwitchCardEditor extends LitElement {
       </div>
       <div class="field">
         <label class="check"><input type="checkbox" .checked=${Boolean(this._config.interactive)} @change=${(e: Event) => this._change({ interactive: (e.target as HTMLInputElement).checked || undefined })} />${this._t("card.interactive")}</label>
+      </div>
+      <div class="field">
+        <label class="check"><input type="checkbox" .checked=${Boolean(this._config.show_names)} @change=${(e: Event) => this._change({ show_names: (e.target as HTMLInputElement).checked || undefined })} />${this._t("card.show_names")}</label>
       </div>
       <div class="field">
         <span class="label">${this._t("card.scheme")}</span>

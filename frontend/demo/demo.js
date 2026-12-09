@@ -15,7 +15,7 @@ customElements.define("ha-card", class extends HTMLElement {
 });
 
 const port = (index, label, o = {}) => ({
-  index, label, is_poe: index < 8 && label.length === 1, connected: false, speed_mbps: 0, admin_enabled: true,
+  index, label, name: null, is_poe: index < 8 && label.length === 1, connected: false, speed_mbps: 0, admin_enabled: true,
   poe_enabled: index < 8 ? true : null, power_w: index < 8 ? 0 : null, tx_kbps: 0, rx_kbps: 0, phy_mode: "1000m_full",
   flow_control: true, priority: 0, limit_up_mbps: 0, limit_down_mbps: 0, ...o,
 });
@@ -31,10 +31,10 @@ const gps208 = {
     port(3, "5", { connected: true, speed_mbps: 100, power_w: 4.1, tx_kbps: 912, rx_kbps: 88 }),
     port(4, "4", {}),
     port(5, "3", { connected: true, speed_mbps: 100, power_w: 2.1, tx_kbps: 40, rx_kbps: 12 }),
-    port(6, "2", { connected: true, speed_mbps: 100, power_w: 11.3, tx_kbps: 2310, rx_kbps: 460 }),
-    port(7, "1", { connected: true, speed_mbps: 100, power_w: 4.8, tx_kbps: 3120, rx_kbps: 210 }),
+    port(6, "2", { name: "NAS", connected: true, speed_mbps: 100, power_w: 11.3, tx_kbps: 2310, rx_kbps: 460 }),
+    port(7, "1", { name: "Kitchen access point", connected: true, speed_mbps: 100, power_w: 4.8, tx_kbps: 3120, rx_kbps: 210 }),
     port(8, "LAN2", { is_poe: false }),
-    port(9, "LAN1", { is_poe: false, connected: true, speed_mbps: 1000, tx_kbps: 210, rx_kbps: 6400 }),
+    port(9, "LAN1", { name: "Uplink", is_poe: false, connected: true, speed_mbps: 1000, tx_kbps: 210, rx_kbps: 6400 }),
   ],
 };
 const gps204 = {
@@ -60,6 +60,7 @@ const hass = {
   callWS: async (m) => {
     if (m.type.endsWith("/settings/get")) return { scheme: q.get("scheme") ?? "reactor", mode: q.get("mode") ?? "auto", language: "auto", device: "a" };
     if (m.type.endsWith("/devices")) return devices;
+    if (m.type.endsWith("/port/names")) return null;
     return null;
   },
 };
@@ -81,7 +82,7 @@ if ((q.get("kind") ?? "panel") === "card") {
     card.hass = hass;
     stage.appendChild(card);
   };
-  make({ entry_id: "a", interactive: true });
+  make({ entry_id: "a", interactive: true, show_names: true });
   make({ entry_id: "a", title: "Cameras", ports: ["1", "2", "3", "4"], scheme: "cockpit" });
   make({ entry_id: "b", scheme: "verdant" });
 } else {
@@ -97,6 +98,6 @@ if ((q.get("kind") ?? "panel") === "card") {
   await wait(400);
   if (view === "device") {
     const p = q.get("port");
-    if (p) [...deep(panel.shadowRoot, "gp-port-grid").shadowRoot.querySelectorAll("button.port")].find((b) => b.title === p)?.click();
+    if (p) [...deep(panel.shadowRoot, "gp-port-grid").shadowRoot.querySelectorAll("button.port")].find((b) => b.title === p || b.title.startsWith(`${p} –`))?.click();
   }
 }

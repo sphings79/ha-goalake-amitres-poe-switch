@@ -17,7 +17,7 @@ from homeassistant.config_entries import ConfigEntryState
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.storage import Store
 
-from . import vlan, vlan_names
+from . import port_names, vlan, vlan_names
 from .api import LIMIT_FACTOR, MODE_DEFAULT, MODE_EXTEND, PORT_MODES, GoalakeError, SwitchData, model_from_serial
 from .const import DOMAIN
 
@@ -28,6 +28,7 @@ WS_SUBSCRIBE = f"{DOMAIN}/subscribe"
 WS_WRITE = f"{DOMAIN}/write"
 WS_VLAN_WRITE = f"{DOMAIN}/vlan/write"
 WS_VLAN_NAMES = f"{DOMAIN}/vlan/names"
+WS_PORT_NAMES = f"{DOMAIN}/port/names"
 WS_SETTINGS_GET = f"{DOMAIN}/settings/get"
 WS_SETTINGS_SET = f"{DOMAIN}/settings/set"
 
@@ -45,6 +46,7 @@ def device_payload(
     entry, data: SwitchData, admin: bool, available: bool, names: dict[str, str] | None = None
 ) -> dict[str, Any]:
     """What the panel gets to see of one switch."""
+    custom = port_names.get(entry)
     payload: dict[str, Any] = {
         "entry_id": entry.entry_id,
         "title": entry.title,
@@ -60,6 +62,7 @@ def device_payload(
             {
                 "index": p.index,
                 "label": p.label,
+                "name": custom.get(str(p.index)),
                 "is_poe": p.is_poe,
                 "connected": p.connected,
                 "speed_mbps": p.speed_mbps,
@@ -103,7 +106,7 @@ def async_register_api(hass: HomeAssistant) -> None:
     data = hass.data.setdefault(DOMAIN, {})
     if data.get(DATA_API_REGISTERED):
         return
-    commands = (ws_devices, ws_subscribe, ws_write, ws_vlan_write, ws_vlan_names, ws_settings_get, ws_settings_set)
+    commands = (ws_devices, ws_subscribe, ws_write, ws_vlan_write, ws_vlan_names, ws_port_names, ws_settings_get, ws_settings_set)
     for command in commands:
         websocket_api.async_register_command(hass, command)
     data[DATA_API_REGISTERED] = True
@@ -320,6 +323,27 @@ async def ws_vlan_names(hass, connection, msg) -> None:
         connection.send_error(msg["id"], websocket_api.ERR_INVALID_FORMAT, str(err))
         return
     await vlan_names.async_set(hass, entry.entry_id, names)
+    entry.runtime_data.async_update_listeners()
+    connection.send_result(msg["id"])
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command(
+    {vol.Required("type"): WS_PORT_NAMES, vol.Required("entry_id"): str, vol.Required("names"): dict}
+)
+@websocket_api.async_response
+async def ws_port_names(hass, connection, msg) -> None:
+    """Store the custom port names of one switch. Nothing is sent to the device."""
+    entry = next((e for e in _loaded(hass) if e.entry_id == msg["entry_id"]), None)
+    if entry is None:
+        connection.send_error(msg["id"], websocket_api.ERR_NOT_FOUND, "switch not found")
+        return
+    try:
+        names = port_names.clean(msg["names"], len(entry.runtime_data.data.ports))
+    except ValueError as err:
+        connection.send_error(msg["id"], websocket_api.ERR_INVALID_FORMAT, str(err))
+        return
+    port_names.async_set(hass, entry, names)
     entry.runtime_data.async_update_listeners()
     connection.send_result(msg["id"])
 
