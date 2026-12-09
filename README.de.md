@@ -110,6 +110,13 @@ ports: ["1", "2", "3"]
 scheme: cockpit
 ```
 
+## Support-Datei und andere Modelle
+
+Etwas stimmt nicht, oder dein Switch-Modell ist nicht als getestet aufgeführt (z. B. vertauschte Portnummern)? Eröffne ein Issue und hänge die Support-Datei an:
+**Einstellungen → Geräte & Dienste → Goalake Amitres PoE Switch → drei Punkte neben dem Switch → Diagnose herunterladen**.
+Sie enthält Modell, Firmware, Port-Layout und die Rohantwort des Switches, aber kein Passwort, keine IP- und MAC-Adresse und keine Seriennummer.
+Deine Port- und VLAN-Namen sind nicht enthalten. Alles Weitere sagt das Issue-Formular.
+
 ## Entitäten
 
 | Entität | Pro | Standard |

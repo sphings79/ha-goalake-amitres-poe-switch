@@ -110,6 +110,13 @@ ports: ["1", "2", "3"]
 scheme: cockpit
 ```
 
+## Support file and other models
+
+Something wrong, or a switch model that is not listed as tested (port numbers reversed, for example)? Open an issue and attach the support file:
+**Settings → Devices & services → Goalake Amitres PoE Switch → three dots next to your switch → Download diagnostics**.
+It contains the model, firmware, port layout and the raw reply of the switch, but no password, IP address, MAC address or serial number,
+and your port and VLAN names are not included. The issue form tells you the rest.
+
 ## Entities
 
 | Entity | Per | Default |

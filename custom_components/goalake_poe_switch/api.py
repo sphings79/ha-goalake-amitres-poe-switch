@@ -134,6 +134,8 @@ class SwitchData:
     limit_up: list[int] = field(default_factory=list)
     limit_down: list[int] = field(default_factory=list)
     vlan: VlanConfig | None = None
+    # the unmodified reply of cmd 200, kept for the diagnostics file
+    raw: dict[str, Any] = field(default_factory=dict, repr=False)
 
     @property
     def uplinks(self) -> set[int]:
@@ -174,6 +176,18 @@ def _ascending_uplinks(serial: str) -> tuple[str, ...] | None:
         if (serial or "").upper().startswith(prefix):
             return names
     return None
+
+
+# Models whose port layout was confirmed on a real device (prefix of the serial number).
+VERIFIED_MODELS = ("GPS208", "GPS316")
+
+
+def layout_info(serial: str) -> dict[str, Any]:
+    """Which port layout is applied to a serial number, for the diagnostics file."""
+    return {
+        "layout": "ascending" if _ascending_uplinks(serial) is not None else "descending",
+        "model_verified": any((serial or "").upper().startswith(m) for m in VERIFIED_MODELS),
+    }
 
 
 def port_label(index: int, poe_ports: int, total: int, serial: str = "") -> str:
@@ -253,6 +267,7 @@ def parse_all(calldata: dict[str, Any]) -> SwitchData:
         limit_up=list(limit.get("up") or []),
         limit_down=list(limit.get("down") or []),
         vlan=parse_vlan(calldata.get("vlan"), total),
+        raw=calldata,
     )
 
 
