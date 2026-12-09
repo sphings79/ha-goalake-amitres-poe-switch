@@ -160,12 +160,35 @@ def _at(seq: Any, i: int, default: Any = None) -> Any:
         return default
 
 
-def port_label(index: int, poe_ports: int, total: int) -> str:
+# Models whose web UI lists the ports in ascending order (portIndex = [0, 1, ...]) and which name the
+# uplinks explicitly (lan2listName). Every other model keeps the descending GPS208 layout below.
+ASCENDING_LAYOUTS: dict[str, tuple[str, ...]] = {
+    # GPS316V-1CDA, reported in issue #5: portIndex = [0..15], lan2list = [16, 17, 18]
+    "GPS316": ("LAN1", "LAN2", "SFP"),
+}
+
+
+def _ascending_uplinks(serial: str) -> tuple[str, ...] | None:
+    """Uplink names of a model with ascending port order, or None for the default layout."""
+    for prefix, names in ASCENDING_LAYOUTS.items():
+        if (serial or "").upper().startswith(prefix):
+            return names
+    return None
+
+
+def port_label(index: int, poe_ports: int, total: int, serial: str = "") -> str:
     """Map an array index to the printed port label.
 
-    Verified on a GPS208 (web UI portIndex = [7..0], lan2list = [9, 8]): PoE port N has
+    Default, verified on a GPS208 (web UI portIndex = [7..0], lan2list = [9, 8]): PoE port N has
     index poe_ports - N, uplinks count down from the last index as LAN1, LAN2.
+    Models in ASCENDING_LAYOUTS: PoE port N has index N - 1, the uplinks follow in the listed order.
     """
+    uplinks = _ascending_uplinks(serial)
+    if uplinks is not None:
+        if index < poe_ports:
+            return str(index + 1)
+        offset = index - poe_ports
+        return uplinks[offset] if offset < len(uplinks) else f"LAN{offset + 1}"
     if index < poe_ports:
         return str(poe_ports - index)
     return f"LAN{total - index}"
@@ -180,6 +203,7 @@ def parse_all(calldata: dict[str, Any]) -> SwitchData:
     limit = calldata.get("limit") or {}
     flow = (calldata.get("flow") or {}).get("flow")
     prio = (calldata.get("PortPri") or {}).get("PortPri")
+    serial = str(detail.get("sn", ""))
     ports = []
     for i in range(total):
         is_poe = i < poe_ports
@@ -187,7 +211,7 @@ def parse_all(calldata: dict[str, Any]) -> SwitchData:
         ports.append(
             Port(
                 index=i,
-                label=port_label(i, poe_ports, total),
+                label=port_label(i, poe_ports, total, serial),
                 is_poe=is_poe,
                 link_code=int(_num(link[i], 0)),
                 admin_enabled=bool(_at(detail.get("AdminState"), i, 1)),

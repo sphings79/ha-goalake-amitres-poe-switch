@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- GPS316V-1CDA: port numbering and uplink names (LAN1, LAN2, SFP) now match the printed labels. Other models are unchanged.
+- HACS installs the release archive (`goalake_poe_switch.zip`) instead of the source tarball, so downloads show up in the release statistics.
 - Custom port names (also for LAN1, LAN2, SFP): set by administrators in the dashboard, stored in the config entry options of the switch. The Lovelace card shows them
   under the port label when *Show port names* is switched on in the card editor (off by default).
 
