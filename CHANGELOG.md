@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- GPS316V-1CDA: port numbering and uplink names (LAN1, LAN2, SFP) now match the printed labels. Other models are unchanged.
+- HACS installs the release archive (`goalake_poe_switch.zip`) instead of the source tarball, so downloads show up in the release statistics.
+
 ## 1.1.0
 
 - 802.1Q VLAN editor in the dashboard panel, for administrators: up to 16 VLANs, port type access (untagged) or trunk (tagged),
